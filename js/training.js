@@ -12,8 +12,8 @@
     {
       id: 'initial',
       name: 'Initial video assessment',
-      duration: '60 minutes',
-      detail: 'The public member rate is $129. This training visit is not billed and no card is asked for.',
+      duration: 'Assessment',
+      detail: 'The public member rate is $139. This training visit is not billed and no card is asked for.',
     },
     {
       id: 'followup',

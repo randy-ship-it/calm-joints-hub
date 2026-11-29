@@ -14,16 +14,18 @@ window.CALM_JOINTS = {
     status: 'partner-clinic',
     label: 'Book a physiotherapist',
     calendarUrl: '/book',
-    // Display prices to match Jane, confirmed by Randy 2026-11-28 10:21 AM ET (America/Toronto):
-    // 60-minute assessment $129, 30-minute follow-up $99, doctor visit $89.
+    // ONE-LINE FLAG: set assessmentPromoPriceReady to true after Chris updates Jane treatment 346 from $139 to $129.
+    // Checked Jane live 2026-11-29 1:31 PM ET: Initial Physio Assess (346) is still $139; follow-up (347) is $99.
+    assessmentPromoPriceReady: false,
     services: {
-      initial: { id: 346, name: 'Physio assessment', minutes: 60, price: 129 },
+      initial: { id: 346, name: 'Physio assessment', minutes: 60, price: 139, promoPrice: 129 },
       followup: { id: 347, name: 'Follow-up visit', minutes: 30, price: 99 },
     },
   },
-  // $89 confirmed 2026-11-28. Partner name and booking URL are still open. Do not name the partner on the page.
+  // MD soft-launch: no partner name or booking URL yet. Do not name a partner or offer a dead book link.
   md: {
-    enabled: true,
+    enabled: false,
+    comingSoon: true,
     price: 89,
     priceVerified: true,
     label: 'Doctor visit',

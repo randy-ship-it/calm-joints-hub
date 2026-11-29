@@ -179,7 +179,8 @@
     });
   });
 
-  document.getElementById('md-form').addEventListener('submit', function (e) {
+  var mdForm = document.getElementById('md-form');
+  if (mdForm) mdForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var status = document.getElementById('md-status');
     var btn = document.getElementById('md-go');

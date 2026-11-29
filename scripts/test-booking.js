@@ -30,10 +30,10 @@ for (const page of pages) {
 }
 
 const home = fs.readFileSync('index.html', 'utf8');
-assert.equal((home.match(/data-book[ >]/g) || []).length, 3, 'nav, hero, and sticky Book controls');
+assert.equal((home.match(/data-book[ >]/g) || []).length, 4, 'nav, hero, sticky, and physio card Book controls');
 assert.equal((home.match(/data-book data-book-direct/g) || []).length, 3, 'Book now goes straight to booking');
 assert.ok((home.match(/data-talk /g) || []).length >= 2, 'Chat remains available');
-assert.ok(home.includes('src="/js/book.js?v=8"'));
+assert.ok(/src="\/js\/book\.js\?v=\d+"/.test(home));
 assert.ok(home.includes('src="/config.js"'));
 
 for (const page of ['partners.html', 'blog/index.html', 'blog/knee-pain-going-down-stairs.html', 'blog/is-walking-good-for-knee-arthritis.html', 'blog/does-virtual-physiotherapy-work.html', 'blog/is-walking-good-for-hip-arthritis.html', 'blog/how-long-does-frozen-shoulder-last.html']) {
@@ -49,7 +49,7 @@ assert.ok(!handoff.includes('#book'), 'partner handoff still routes through the 
 
 const bookJs = fs.readFileSync('js/book.js', 'utf8');
 assert.ok(bookJs.includes('booking.primaryUrl'));
-assert.ok(bookJs.includes("/book"), 'Book goes to the in-site calendar');
+assert.ok(bookJs.includes('janeapp.com') && bookJs.includes('CARE_BOOK'), 'Book goes to the official Jane calendar');
 assert.ok(!bookJs.includes(OLD));
 
 const posts = [];
@@ -66,6 +66,7 @@ const links = [
       return false;
     },
     addEventListener(type, fn) { el.listeners[type] = fn; },
+    getAttribute(k) { if (k === 'href') return el.href; return spec.attrs[k]; },
     removeAttribute(k) { if (k === 'target') el.target = ''; if (k === 'rel') el.rel = ''; },
     listeners: {},
   };
@@ -85,14 +86,14 @@ const sandbox = {
 sandbox.window = window;
 vm.runInNewContext(bookJs, sandbox);
 for (const el of links) {
-  assert.strictEqual(el.href, '/book', 'Book controls point at the in-site calendar');
+  assert.ok(/janeapp\.com/.test(el.href), 'Book controls point at the official Jane calendar');
 }
 assert.strictEqual(replaced, null, 'a normal page load must stay on the site');
-assert.strictEqual(posts.length, 0, 'pointing at /book is not a completed booking');
+assert.strictEqual(posts.length, 0, 'pointing at Jane is not a completed booking');
 
 sandbox.location.hash = '#book';
 vm.runInNewContext(bookJs, sandbox);
-assert.ok(String(replaced).startsWith('/book'), '/#book must go to the in-site calendar');
+assert.ok(/janeapp\.com/.test(String(replaced)), '/#book must go to Jane');
 assert.strictEqual(posts.length, 1);
 assert.strictEqual(posts[0].body.event, 'book');
 assert.strictEqual(posts[0].body.slug, 'maple-tennis-club');
@@ -101,7 +102,7 @@ replaced = null;
 sandbox.location.hash = '';
 sandbox.location.search = '?intent=book&area=knee&province=ON&src=qr&venue=beach-volleyball';
 vm.runInNewContext(bookJs, sandbox);
-assert.ok(String(replaced).startsWith('/book'), '/?intent=book must go to the in-site calendar');
+assert.ok(/janeapp\.com/.test(String(replaced)), '/?intent=book must go to Jane');
 assert.ok(replaced.includes('area=knee'));
 assert.ok(replaced.includes('src=qr'));
 assert.strictEqual(posts.length, 2);

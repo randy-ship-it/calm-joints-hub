@@ -23,3 +23,20 @@
     }
   } catch (e) {}
 })();
+
+(function () {
+  var C = window.CALM_JOINTS || {};
+  var svc = (C.booking && C.booking.services) || {};
+  var promo = !!(C.booking && C.booking.assessmentPromoPriceReady);
+  var initial = promo
+    ? ((svc.initial && svc.initial.promoPrice) || 129)
+    : ((svc.initial && svc.initial.price) || 139);
+  var follow = (svc.followup && svc.followup.price) || 99;
+  function paint(sel, amount) {
+    document.querySelectorAll(sel).forEach(function (el) {
+      el.textContent = String(el.textContent || '').replace(/\$\d+/g, '$' + amount);
+    });
+  }
+  paint('[data-cj-price="initial"]', initial);
+  paint('[data-cj-price="followup"]', follow);
+})();

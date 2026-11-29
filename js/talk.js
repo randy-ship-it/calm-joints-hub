@@ -92,15 +92,35 @@
   }
   function close() { if (dlg && dlg.open) dlg.close(); else if (dlg) dlg.removeAttribute('open'); }
   // Hand off to the guide in the same tap when it's loaded (keeps iPhone mic/audio permission tied to the tap).
+  function ensureGuide(cb) {
+    if (window.CJGuide) { cb(); return; }
+    if (!document.querySelector('link[data-cjg]')) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = '/css/guide.css?v=15';
+      l.setAttribute('data-cjg', '');
+      document.head.appendChild(l);
+    }
+    var s = document.querySelector('script[data-cjg]');
+    if (!s) {
+      s = document.createElement('script');
+      s.src = '/js/guide.js?v=25';
+      s.async = true;
+      s.setAttribute('data-cjg', '');
+      document.body.appendChild(s);
+    }
+    if (s.addEventListener) s.addEventListener('load', cb);
+    var n = 0, iv = setInterval(function () {
+      if (window.CJGuide || ++n > 50) { clearInterval(iv); if (window.CJGuide) cb(); else location.href = '/chat?guide=' + pick; }
+    }, 100);
+  }
   function go(start) {
     close();
     var o = { start: start, guide: pick };
     if (window.CJGuide && window.CJGuide.open) { window.CJGuide.open(o); return; }
-    var s = document.querySelector('script[data-cjg]');
     if (start === 'voice') o.start = 'consent'; // gesture is gone once we wait; show the one-tap Start voice screen
     var done = false, fire = function () { if (done || !window.CJGuide) return; done = true; window.CJGuide.open(o); };
-    if (s) s.addEventListener('load', fire);
-    var n = 0, iv = setInterval(function () { if (window.CJGuide || ++n > 50) { clearInterval(iv); if (window.CJGuide) fire(); else location.href = '/chat?guide=' + pick; } }, 100);
+    ensureGuide(fire);
   }
   function open(o) {
     o = o || {}; place = o.place || 'site';

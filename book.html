@@ -7,7 +7,7 @@
 <meta name="description" content="Book a video visit with a registered Ontario physiotherapist, or request a doctor visit. Ontario only for physio.">
 <link rel="canonical" href="https://calmjoints.org/book">
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/css/care.css?v=3">
+<link rel="stylesheet" href="/css/care.css?v=4">
 </head>
 <body class="care-book" data-care-redesign>
 <a class="skip" href="#main" style="position:absolute;left:-999px">Skip to content</a>
@@ -26,7 +26,8 @@
   <section class="care-hero">
     <p class="eyebrow">Ontario video visits</p>
     <h1>Book care that actually has a time.</h1>
-    <p class="lead">Pick a physio visit and a real opening, or request a doctor visit. You’ll finish booking on the Calm Joints calendar. Chat with a guide only if you want a hand.</p>
+    <p class="lead">Pick a physio visit and a real opening, or check back for doctor visits. You’ll finish booking on the official Calm Joints calendar. Chat with a guide only if you want a hand.</p>
+    <p class="ctas" style="margin:1rem 0 0"><a class="btn" id="book-jane" href="https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346" data-book>Book on the official calendar</a></p>
     <div class="care-how" aria-label="How booking works">
       <div><div class="n">1</div><h3>Choose the visit</h3><p>Physio assessment, a follow-up session, or a doctor visit.</p></div>
       <div><div class="n">2</div><h3>Pick a time</h3><p>Live openings, starting from today — not last week’s empty grid.</p></div>
@@ -42,12 +43,12 @@
     <div class="svc-row">
       <button type="button" class="svc" id="svc-initial" aria-pressed="true" data-visit="initial">
         <b>Physio assessment</b>
-        <div class="meta">$129 · 60 minutes</div>
+        <div class="meta" data-cj-price="initial">$139</div>
         <p>First visit with a registered Ontario physiotherapist. A plan you can actually follow.</p>
       </button>
       <button type="button" class="svc" id="svc-followup" aria-pressed="false" data-visit="followup">
         <b>Follow-up visit</b>
-        <div class="meta">$99 · 30 minutes</div>
+        <div class="meta" data-cj-price="followup">$99</div>
         <p>Follow-up care after an assessment. Same registered team.</p>
       </button>
     </div>
@@ -81,27 +82,13 @@
   <section class="care-panel" id="panel-md" role="tabpanel" aria-labelledby="tab-md" hidden>
     <div class="md-offer">
       <p class="eyebrow">Doctor visit</p>
-      <div class="price">$89</div>
-      <p>A virtual doctor visit at $89. This is a private visit. Whether OHIP or benefits cover it has not been confirmed. The live doctor calendar is not connected yet, so this is a request — we’ll text or call to help you book. We will not name the clinical partner here until that is approved.</p>
+      <p>MD visits coming soon. We’ll add a booking path here once the partner and calendar are ready.</p>
     </div>
-    <form class="care-form" id="md-form" novalidate>
-      <h2>Request a doctor visit</h2>
-      <p>Leave a way to reach you and a preferred window. A person will follow up to complete the booking.</p>
-      <div class="fields">
-        <label>First name<input name="firstName" type="text" autocomplete="given-name" maxlength="80"></label>
-        <label>Email<input name="email" type="email" autocomplete="email" maxlength="254"></label>
-        <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40" inputmode="tel"></label>
-        <label>Preferred time<input name="note" type="text" maxlength="400" placeholder="e.g. Tuesday after 3, or first available"></label>
-      </div>
-      <label class="consent"><input name="consent" type="checkbox" required> Text or call me to help me book. Reply STOP anytime.</label>
-      <button type="submit" class="btn" id="md-go">Request the $89 visit</button>
-      <p class="status" id="md-status"></p>
-    </form>
   </section>
 </main>
 <script src="/config.js"></script>
-<script src="/js/care-book.js?v=3"></script>
-<script src="/js/care-shell.js?v=3"></script>
-<script src="/js/consent.js"></script>
+<script src="/js/care-book.js?v=4" defer></script>
+<script src="/js/care-shell.js?v=4" defer></script>
+<script src="/js/consent.js" defer></script>
 </body>
 </html>

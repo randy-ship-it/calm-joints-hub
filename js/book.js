@@ -59,10 +59,10 @@
     } catch (e) {}
   }
 
-  // Booking hand-off: /?intent=book and /#book open the in-site calendar at /book.
-  // The calendar then hands off to the official booking page when a slot is picked.
+  // Booking hand-off: /?intent=book, /#book, and [data-book] go to the official booking calendar.
+  // In-site calendar remains at /book as a fallback, not the primary CTA.
   var qs = new URLSearchParams(location.search);
-  var CARE_BOOK = '/book';
+  var CARE_BOOK = (cfg.booking && cfg.booking.primaryUrl) || 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
   if (qs.get('intent') === 'book' || location.hash === '#book') {
     trackBook();
     try {
@@ -74,13 +74,19 @@
     qs.forEach(function (v, k) {
       if (k !== 'intent' && v) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
     });
-    if (q.length) dest += '?' + q.join('&');
+    if (q.length) {
+      var hash = '';
+      var cut = dest.indexOf('#');
+      if (cut >= 0) { hash = dest.slice(cut); dest = dest.slice(0, cut); }
+      dest += (dest.indexOf('?') >= 0 ? '&' : '?') + q.join('&') + hash;
+    }
     location.replace(dest);
     return;
   }
 
   document.querySelectorAll('[data-book], a[href="/#book"], a[href="#book"]').forEach(function (el) {
-    el.href = CARE_BOOK;
+    var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
+    if (!/janeapp\.com/i.test(href)) el.href = CARE_BOOK;
     el.removeAttribute('target');
     el.removeAttribute('rel');
     el.addEventListener('click', function () { trackBook(); });

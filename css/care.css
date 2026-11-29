@@ -2,7 +2,7 @@
    Language from the Scale hub design set (clinical premium / warm):
    Fraunces display, Inter body, paper surfaces, one promise, one CTA.
    Identity stays Calm Joints green. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts are loaded from the page head to avoid a render-blocking CSS @import. */
 
 :root {
   --care-navy: #0B2545;
@@ -77,6 +77,9 @@ body[data-care-redesign] .hero .btn-ghost { background: #fff; color: var(--care-
 .care-card p { color: var(--care-mut); font-size: .92rem; margin: 0; flex: 1; }
 .care-card .go { margin-top: .6rem; display: inline-block; background: var(--care-green); color: #fff; font-weight: 600; border-radius: 10px; padding: .7rem 1rem; text-align: center; }
 .care-card.md .go { background: var(--care-navy); }
+.care-card.is-soon { cursor: default; background: #f7faf8; }
+.care-card.is-soon:hover { border-color: var(--care-line, #E6ECE8); }
+.care-card.is-soon .go { background: transparent; color: var(--care-mut, #5B6E80); padding-left: 0; font-weight: 600; }
 .care-note { font-size: .8rem; color: var(--care-mut); max-width: 36rem; margin: .85rem auto 0; text-align: center; }
 
 /* Sticky mobile: Book first, Chat second. No share, no Glen avatars. */
