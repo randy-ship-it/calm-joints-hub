@@ -30,6 +30,7 @@ window.CALM_JOINTS = {
     priceVerified: true,
     label: 'Doctor visit',
     primaryUrl: null,
+    siteUrl: 'https://www.medvibe.ca/',
     coverageNote: 'Private virtual visit. OHIP or benefits coverage has not been confirmed.',
   },
   guide: {

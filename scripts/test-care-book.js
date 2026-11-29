@@ -15,7 +15,9 @@ for (const [name, txt] of [['index', home], ['book', book], ['css', css], ['book
   assert.ok(!/most competitive in Ontario/i.test(txt), name + ' makes an unverified competitive claim');
   assert.ok(!/clairvoyant/i.test(txt), name + ' mentions Clairvoyant');
   assert.ok(!/align wellness|clairvoyant holdings/i.test(txt), name + ' mentions Align or CHI');
-  assert.ok(!/medvibe/i.test(txt), name + ' names MedVibe');
+  if (name !== 'index') {
+    assert.ok(!/medvibe/i.test(txt), name + ' names MedVibe');
+  }
   assert.ok(!/marketplace/i.test(txt), name + ' calls Scale a marketplace');
 }
 
@@ -24,7 +26,13 @@ assert.ok(!home.includes('data-calming-pop'));
 assert.ok(home.includes('calmjoints.janeapp.com'));
 assert.ok(home.includes('$139'));
 assert.ok(home.includes('$99'));
-assert.ok(home.includes('MD visits coming soon'));
+assert.ok(home.includes('Coming soon, powered by MedVibe'));
+assert.ok(home.includes('data-cj-medvibe-open'));
+assert.ok(home.includes('data-cj-event="medvibe-open"'));
+assert.ok(!/js\/medvibe-panel\.js/.test(home), 'panel script must not ship on the initial home route');
+assert.ok(!/<iframe[^>]*medvibe/i.test(home), 'no MedVibe iframe on home');
+assert.ok(!home.includes('$150'));
+assert.ok(!home.includes('$89'));
 assert.ok(home.includes('calmjoints.janeapp.com'));
 assert.ok(!home.includes('$129'));
 assert.ok(!home.includes('$189'));
@@ -79,6 +87,21 @@ assert.strictEqual(window.CALM_JOINTS.booking.services.followup.price, 99);
 assert.strictEqual(window.CALM_JOINTS.md.price, 89);
 assert.strictEqual(window.CALM_JOINTS.md.priceVerified, true);
 assert.strictEqual(window.CALM_JOINTS.md.primaryUrl, null);
+assert.strictEqual(window.CALM_JOINTS.md.siteUrl, 'https://www.medvibe.ca/');
+
+const panel = fs.readFileSync('js/medvibe-panel.js', 'utf8');
+assert.ok(panel.includes('https://www.medvibe.ca/'));
+assert.ok(panel.includes('target="_blank"'));
+assert.ok(/rel="noopener/.test(panel));
+assert.ok(panel.includes('data-cj-event="medvibe-outbound"'));
+assert.ok(panel.includes('data-cj-medvibe-outbound'));
+assert.ok(!/best in class/i.test(panel));
+assert.ok(!/\$\d+/.test(panel), 'panel must not include prices');
+assert.ok(!/iframe/i.test(panel));
+const shell = fs.readFileSync('js/care-shell.js', 'utf8');
+assert.ok(shell.includes('medvibe-panel.js'));
+assert.ok(!/showModal\(/.test(shell), 'shell must not open the panel on its own');
+
 
 // listOpenings uses real Jane when called; here we stub fetch.
 _reset();

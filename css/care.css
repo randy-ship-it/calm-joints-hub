@@ -80,6 +80,21 @@ body[data-care-redesign] .hero .btn-ghost { background: #fff; color: var(--care-
 .care-card.is-soon { cursor: default; background: #f7faf8; }
 .care-card.is-soon:hover { border-color: var(--care-line, #E6ECE8); }
 .care-card.is-soon .go { background: transparent; color: var(--care-mut, #5B6E80); padding-left: 0; font-weight: 600; }
+.care-card.is-soon .go-panel {
+  background: var(--care-navy, #0B2545);
+  color: #fff;
+  padding: .7rem 1rem;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 10px;
+  text-align: center;
+  margin-top: .6rem;
+  display: inline-block;
+}
+.care-card.is-soon .go-panel:hover { background: #081c33; }
+.care-card.is-soon .go-panel:focus-visible { outline: 3px solid var(--care-teal, #0A7A70); outline-offset: 2px; }
 .care-note { font-size: .8rem; color: var(--care-mut); max-width: 36rem; margin: .85rem auto 0; text-align: center; }
 
 /* Sticky mobile: Book first, Chat second. No share, no Glen avatars. */
