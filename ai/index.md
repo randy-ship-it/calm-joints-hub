@@ -10,7 +10,7 @@
 ## The offer
 - Video visits with registered physiotherapists, Canada-wide.
 - Talk to Glen or Gwen, virtual recovery guides (not clinicians), any time: https://calmjoints.org/chat or call or text (647) 692-6575.
-- Industry Insider's Store: physio consults $129 (reg. $189), plus member-only prices on recovery gear: https://www.scalehealth.ca/calmjoints?src=cjsite&place=home
+- Industry Insider's Store: physio assessments at $139 and follow-up visits at $99, plus member-only prices on recovery gear: https://www.scalehealth.ca/calmjoints?src=cjsite&place=home
 - Many plans cover physio. You get a receipt.
 
 ## How to book
@@ -38,7 +38,7 @@ Q: Is physio covered by my insurance?
 A: Many plans cover physio, and you get a receipt. Check your own plan.
 
 Q: How much is a consult?
-A: Through the Industry Insider's Store, physio consults are $129 (reg. $189): https://www.scalehealth.ca/calmjoints?src=cjsite&place=home
+A: A physio assessment is $139. A follow-up visit is $99. MD visits are coming soon. Book at https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346
 
 Q: Who are Glen and Gwen?
 A: Virtual recovery guides, not clinicians. Talk now at https://calmjoints.org/chat

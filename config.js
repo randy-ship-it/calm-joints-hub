@@ -13,6 +13,24 @@ window.CALM_JOINTS = {
     providerListApi: null,
     status: 'partner-clinic',
     label: 'Book a physiotherapist',
+    calendarUrl: '/book',
+    // ONE-LINE FLAG: set assessmentPromoPriceReady to true after Chris updates Jane treatment 346 from $139 to $129.
+    // Checked Jane live 2026-11-29 1:31 PM ET: Initial Physio Assess (346) is still $139; follow-up (347) is $99.
+    assessmentPromoPriceReady: false,
+    services: {
+      initial: { id: 346, name: 'Physio assessment', minutes: 60, price: 139, promoPrice: 129 },
+      followup: { id: 347, name: 'Follow-up visit', minutes: 30, price: 99 },
+    },
+  },
+  // MD soft-launch: no partner name or booking URL yet. Do not name a partner or offer a dead book link.
+  md: {
+    enabled: false,
+    comingSoon: true,
+    price: 89,
+    priceVerified: true,
+    label: 'Doctor visit',
+    primaryUrl: null,
+    coverageNote: 'Private virtual visit. OHIP or benefits coverage has not been confirmed.',
   },
   guide: {
     // ElevenLabs Agents: Calm Joints Guide (chat + voice). Public agent ids, no secret.
