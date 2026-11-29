@@ -25,11 +25,9 @@
 <link rel="icon" href="/media/calm-joints-mark.svg" type="image/svg+xml">
 <link rel="icon" href="/media/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"></noscript>
+<link rel="preload" as="font" type="font/woff2" href="/media/fonts/fraunces-latin.woff2" crossorigin>
+<link rel="preload" as="image" type="image/avif" href="/media/hubs/dr-ho-v3-800.avif" imagesrcset="/media/hubs/dr-ho-v3-800.avif 800w, /media/hubs/dr-ho-v3-1600.avif 1600w" imagesizes="(min-width: 800px) 800px, 92vw" media="(min-width: 641px)" fetchpriority="high">
+<link rel="stylesheet" href="/css/fonts.css?v=1">
 <script src="/config.js"></script>
 <script src="/js/img-fallback.js?v=1" defer></script>
 <script src="/js/share.js?v=8" defer data-cjs></script>
@@ -127,8 +125,10 @@
   .carousel { position: relative; padding: .2rem 0 .6rem; }
   .track { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: .5rem calc(50vw - min(46vw, 400px)) 1.5rem; }
   .track::-webkit-scrollbar { display: none; }
-  .slide { flex: 0 0 min(92vw, 800px); scroll-snap-align: center; text-decoration: none; transition: opacity .35s, transform .35s; opacity: .45; transform: scale(.96); }
-  .slide.is-active { opacity: 1; transform: none; }
+  .slide { flex: 0 0 min(92vw, 800px); scroll-snap-align: center; text-decoration: none; transition: transform .35s; transform: scale(.96); }
+  .slide .frame, .slide .sticker { opacity: .45; transition: opacity .35s; }
+  .slide.is-active { transform: none; }
+  .slide.is-active .frame, .slide.is-active .sticker { opacity: 1; }
   .frame { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -38px rgba(11,29,22,.45); }
   .slide { position: relative; }
   .slide-link { display: block; text-decoration: none; color: inherit; }
@@ -425,10 +425,37 @@
     body:not(.show-more) footer > .wrap:not(.legal) { display: none !important; }
     body:not(.show-more) .legal { margin-top: .85rem; text-align: center; }
   }
+
+  /* Compact cookie bar: same words, sits above the sticky bar, does not cover the hero. */
+  .cc { position:fixed; left:.7rem; right:.7rem; bottom:.7rem; z-index:60; max-width:720px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 28px -16px rgba(10,61,34,.35); padding:.65rem .8rem; font-size:.82rem; line-height:1.35; color:var(--ink); }
+  .cc[hidden] { display:none; }
+  .cc-top { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .8rem; }
+  .cc-txt { flex:1 1 16rem; margin:0; color:var(--mute); }
+  .cc-txt b { color:var(--ink); }
+  .cc-txt a { color:var(--green); }
+  /* Full cookie copy stays in the DOM; the compact bar only shows the heading until Manage is opened, so it cannot become LCP. */
+  .cc:not(.is-open) .cc-rest { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .cc.is-open .cc-rest { position:static; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal; display:inline; }
+  .cc-btns { display:flex; gap:.4rem; flex-wrap:wrap; }
+  .cc-btn { font-family:inherit; font-weight:600; font-size:.85rem; border-radius:999px; padding:.45rem .85rem; cursor:pointer; border:1px solid #CFD9D3; background:#fff; color:var(--ink); }
+  .cc-btn.pri { background:var(--green); border-color:var(--green); color:#fff; }
+  .cc-btn.pri:hover { background:#116A32; }
+  .cc-btn.link { border-color:transparent; text-decoration:underline; padding-left:.35rem; padding-right:.35rem; }
+  .cc-more { margin-top:.7rem; border-top:1px solid var(--line); padding-top:.65rem; display:grid; gap:.45rem; }
+  .cc-more[hidden] { display:none; }
+  .cc-opt { font-weight:400; font-size:inherit; display:flex; gap:.6rem; align-items:flex-start; color:var(--mute); }
+  .cc-opt b { color:var(--ink); }
+  .cc-opt input { padding:0; width:1.1rem; height:1.1rem; margin-top:.15rem; accent-color:var(--green); flex:none; }
+  .cc-save { justify-self:start; }
+  @media (max-width:760px) {
+    .cc { left:.5rem; right:.5rem; bottom: calc(4.35rem + env(safe-area-inset-bottom)); padding:.55rem .7rem; font-size:.78rem; }
+    .cc-btns { width:100%; }
+    .cc-btn { flex:1; }
+    .cc-btn.link { flex:0 0 100%; order:3; }
+  }
 </style>
 <noscript><style>@media (max-width:640px){ .mob-hide{display:block !important} .m-more-wrap{display:none !important} body footer{display:block !important} }</style></noscript>
-<link rel="stylesheet" href="/css/calm-extras.css?v=4">
-  <script defer src="https://fridayapp.org/t.js"></script>
+<!-- calm-extras.css and Friday t.js load after idle; cookie styles are inlined below. -->
 <style>
 .nav-store{font-weight:700;color:var(--green)!important;white-space:nowrap}
 .ins{padding:clamp(1rem,3vw,2rem) 0}
@@ -447,13 +474,13 @@
 @media(max-width:480px){.ins-prods{gap:.4rem}.ins-prods li{padding:.45rem .25rem}.ins-prods span{font-size:.62rem}.ins-prods img{height:56px}}
 </style>
   <link rel="alternate" type="text/markdown" href="https://calmjoints.org/index.md" title="Markdown version">
-  <link rel="stylesheet" href="/css/care.css?v=4">
+  <link rel="stylesheet" href="/css/care.css?v=5">
 </head>
 <body data-care-redesign>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="top">
   <div class="wrap nav-inner">
-    <a class="brand" href="/" aria-label="Calm Joints home"><img src="/media/calm-joints-wordmark.svg" alt="Calm Joints" width="154" height="42" fetchpriority="high" decoding="async"><span class="cj-tag">In the moment recovery care</span></a>
+    <a class="brand" href="/" aria-label="Calm Joints. In the moment recovery care"><img src="/media/calm-joints-wordmark.svg" alt="Calm Joints" width="154" height="42" fetchpriority="high" decoding="async"><span class="cj-tag">In the moment recovery care</span></a>
     <nav class="nav-links" aria-label="Primary">
       <a class="nav-store" href="https://www.scalehealth.ca/calmjoints?src=cjsite&amp;place=nav" data-store-place="nav">Insider’s Store</a>
       <a href="#brands">Brands</a>
@@ -461,8 +488,8 @@
       <a href="/enterprise">Enterprise</a>
       <a href="/blog">Blog</a>
       <a href="/careers">Careers</a>
-      <a class="nav-share" href="#share" data-cjs-open="header" aria-label="Share your recovery concierge: send someone Glen or Gwen"><img src="/media/cj-guide-glen.webp" alt="" width="22" height="22"><img src="/media/cj-guide-gwen.webp" alt="" width="22" height="22"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><span>Share</span></a>
-      <a class="btn btn-primary nav-talk" href="/chat" data-talk data-talk-place="header"><span class="tk-av" aria-hidden="true"><img src="/media/cj-guide-glen.webp" alt="" width="26" height="26"><img src="/media/cj-guide-gwen.webp" alt="" width="26" height="26"></span><span class="tk-long">Talk to Glen or Gwen</span><span class="tk-short">Talk now</span></a>
+      <a class="nav-share" href="#share" data-cjs-open="header" aria-label="Share your recovery concierge: send someone Glen or Gwen"><img src="/media/cj-guide-glen-64.webp" alt="" width="22" height="22" decoding="async"><img src="/media/cj-guide-gwen-64.webp" alt="" width="22" height="22" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><span>Share</span></a>
+      <a class="btn btn-primary nav-talk" href="/chat" data-talk data-talk-place="header"><span class="tk-av" aria-hidden="true"><img src="/media/cj-guide-glen-64.webp" alt="" width="26" height="26" decoding="async"><img src="/media/cj-guide-gwen-64.webp" alt="" width="26" height="26" decoding="async"></span><span class="tk-long">Talk to Glen or Gwen</span><span class="tk-short">Talk now</span></a>
       <a class="btn btn-ghost" id="nav-book" href="https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346" data-book data-book-direct>Book now</a>
     </nav>
   </div>
@@ -495,12 +522,12 @@
       </div>
       <p class="care-note">Physio visits are for people located in Ontario. A physio assessment is <span data-cj-price="initial">$139</span>. A follow-up visit is <span data-cj-price="followup">$99</span>.</p>
       <ul class="m-logos" aria-label="Brands we work with">
-        <li><a href="https://drhonow.com/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/dr-hos.svg" alt="DR-HO’S" width="90" height="28"></a></li>
-        <li><a href="https://jill.health/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/jill.png" alt="Jill Health" width="80" height="28"></a></li>
-        <li><a href="https://jack.health/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/jack.png" alt="Jack Health" width="80" height="28"></a></li>
-        <li><a href="https://effortlessadmin.com/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/effortless-admin.png" alt="Effortless Admin" width="80" height="28"></a></li>
-        <li><a href="https://rollrecovery.com/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/roll-recovery.png" alt="Roll Recovery" width="80" height="28"></a></li>
-        <li><a href="https://yoursole.com/ca" target="_blank" rel="noopener noreferrer"><img src="/media/logos/sole.png" alt="Sole" width="80" height="28"></a></li>
+        <li><a href="https://drhonow.com/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/dr-hos.svg" alt="DR-HO’S" width="90" height="28" loading="lazy" decoding="async"></a></li>
+        <li><a href="https://jill.health/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/jill.png" alt="Jill Health" width="80" height="28" loading="lazy" decoding="async"></a></li>
+        <li><a href="https://jack.health/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/jack.png" alt="Jack Health" width="80" height="28" loading="lazy" decoding="async"></a></li>
+        <li><a href="https://effortlessadmin.com/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/effortless-admin.png" alt="Effortless Admin" width="80" height="28" loading="lazy" decoding="async"></a></li>
+        <li><a href="https://rollrecovery.com/" target="_blank" rel="noopener noreferrer"><img src="/media/logos/roll-recovery.png" alt="Roll Recovery" width="80" height="28" loading="lazy" decoding="async"></a></li>
+        <li><a href="https://yoursole.com/ca" target="_blank" rel="noopener noreferrer"><img src="/media/logos/sole.png" alt="Sole" width="80" height="28" loading="lazy" decoding="async"></a></li>
       </ul>
       <p class="m-more-wrap"><button type="button" class="m-more" aria-expanded="false">More</button></p>
       <div class="hero-share" id="share" hidden data-cjs-mount data-place="home" data-no-textguide></div>
@@ -509,38 +536,38 @@
     <p class="trust-lbl">Trusted by the brands we power</p>
     <div class="carousel" aria-roledescription="carousel" aria-label="Partner brands with deals for our patients">
       <div class="track" id="track" tabindex="0">
-        <div class="slide"><a class="slide-link" href="https://www.scalehealth.ca/dr-ho" target="_blank" rel="noopener noreferrer" aria-label="DR-HO’S, see their patient deals">
-          <div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/media/hubs/dr-ho-v3.webp" width="1600" height="800" alt="DR-HO’S page with a featured physiotherapist" decoding="async" loading="lazy" data-fallback-src="/media/logos/dr-hos.svg"></div>
+        <div class="slide is-active"><a class="slide-link" href="https://www.scalehealth.ca/dr-ho" target="_blank" rel="noopener noreferrer">
+          <div class="frame"><div class="bar"><i></i><i></i><i></i></div><picture><source type="image/avif" srcset="/media/hubs/dr-ho-v3-800.avif 800w, /media/hubs/dr-ho-v3-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/dr-ho-v3-800.webp 800w, /media/hubs/dr-ho-v3-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img src="/media/hubs/dr-ho-v3-800.webp" width="1600" height="800" alt="" decoding="async" fetchpriority="high" data-fallback-src="/media/logos/dr-hos.svg"></picture></div>
           <div class="cap"><strong>DR-HO’S</strong><span class="tag live">Live</span></div>
         </a>
           <a class="sticker" href="https://drhonow.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the DR-HO’S website"><img src="/media/logos/dr-hos.svg" alt="DR-HO’S logo" decoding="async"></a>
         </div>
         <div class="slide soon-slide">
-          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Jill Health, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/media/hubs/jill-health-v2.webp" width="1600" height="800" alt="Jill Health page" decoding="async" loading="lazy" data-fallback-src="/media/logos/jill.png"></div></button>
+          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Jill Health, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><picture><source type="image/avif" srcset="/media/hubs/jill-health-v2-800.avif 800w, /media/hubs/jill-health-v2-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/jill-health-v2-800.webp 800w, /media/hubs/jill-health-v2-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img src="/media/hubs/jill-health-v2-800.webp" width="1600" height="800" alt="" decoding="async" loading="lazy" data-fallback-src="/media/logos/jill.png"></picture></div></button>
           <div class="soon" role="group" aria-label="Jill Health is coming soon"><strong>Coming soon</strong><p>Deals from this brand aren’t open to patients yet.</p><div class="soon-links"><a href="#brands">Partner with us</a><a href="/careers#apply">Apply as a provider</a></div><button class="soon-x" type="button" aria-label="Close">×</button></div>
           <div class="cap"><strong>Jill Health</strong><span class="tag">Coming soon</span></div>
           <a class="sticker" href="https://jill.health/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Jill Health website"><img src="/media/logos/jill.png" alt="Jill Health logo" decoding="async"></a>
         </div>
         <div class="slide soon-slide">
-          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Jack Health, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/media/hubs/jack-health-v2.webp" width="1600" height="800" alt="Jack Health page" decoding="async" loading="lazy" data-fallback-src="/media/logos/jack.png"></div></button>
+          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Jack Health, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><picture><source type="image/avif" srcset="/media/hubs/jack-health-v2-800.avif 800w, /media/hubs/jack-health-v2-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/jack-health-v2-800.webp 800w, /media/hubs/jack-health-v2-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img src="/media/hubs/jack-health-v2-800.webp" width="1600" height="800" alt="" decoding="async" loading="lazy" data-fallback-src="/media/logos/jack.png"></picture></div></button>
           <div class="soon" role="group" aria-label="Jack Health is coming soon"><strong>Coming soon</strong><p>Deals from this brand aren’t open to patients yet.</p><div class="soon-links"><a href="#brands">Partner with us</a><a href="/careers#apply">Apply as a provider</a></div><button class="soon-x" type="button" aria-label="Close">×</button></div>
           <div class="cap"><strong>Jack Health</strong><span class="tag">Coming soon</span></div>
           <a class="sticker" href="https://jack.health/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Jack Health website"><img src="/media/logos/jack.png" alt="Jack Health logo" decoding="async"></a>
         </div>
         <div class="slide soon-slide">
-          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Effortless Admin, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/media/hubs/effortless-v5.webp" width="1600" height="800" alt="Effortless Admin member portal with featured member-priced products" decoding="async" loading="lazy" data-fallback-src="/media/logos/effortless-admin.png"></div></button>
+          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Effortless Admin, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><picture><source type="image/avif" srcset="/media/hubs/effortless-v5-800.avif 800w, /media/hubs/effortless-v5-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/effortless-v5-800.webp 800w, /media/hubs/effortless-v5-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img src="/media/hubs/effortless-v5-800.webp" width="1600" height="800" alt="" decoding="async" loading="lazy" data-fallback-src="/media/logos/effortless-admin.png"></picture></div></button>
           <div class="soon" role="group" aria-label="Effortless Admin is coming soon"><strong>Coming soon</strong><p>Deals from this brand aren’t open to patients yet.</p><div class="soon-links"><a href="#brands">Partner with us</a><a href="/careers#apply">Apply as a provider</a></div><button class="soon-x" type="button" aria-label="Close">×</button></div>
           <div class="cap"><strong>Effortless Admin</strong><span class="tag">Coming soon</span></div>
           <a class="sticker" href="https://effortlessadmin.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Effortless Admin website"><img src="/media/logos/effortless-admin.png" alt="Effortless Admin logo" decoding="async"></a>
         </div>
         <div class="slide soon-slide">
-          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Roll Recovery, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/media/hubs/roll-recovery-v2.webp" width="1600" height="800" alt="Roll Recovery page" decoding="async" loading="lazy" data-fallback-src="/media/logos/roll-recovery.png"></div></button>
+          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Roll Recovery, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><picture><source type="image/avif" srcset="/media/hubs/roll-recovery-v2-800.avif 800w, /media/hubs/roll-recovery-v2-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/roll-recovery-v2-800.webp 800w, /media/hubs/roll-recovery-v2-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img src="/media/hubs/roll-recovery-v2-800.webp" width="1600" height="800" alt="" decoding="async" loading="lazy" data-fallback-src="/media/logos/roll-recovery.png"></picture></div></button>
           <div class="soon" role="group" aria-label="Roll Recovery is coming soon"><strong>Coming soon</strong><p>Deals from this brand aren’t open to patients yet.</p><div class="soon-links"><a href="#brands">Partner with us</a><a href="/careers#apply">Apply as a provider</a></div><button class="soon-x" type="button" aria-label="Close">×</button></div>
           <div class="cap"><strong>Roll Recovery</strong><span class="tag">Coming soon</span></div>
           <a class="sticker" href="https://rollrecovery.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Roll Recovery website"><img src="/media/logos/roll-recovery.png" alt="Roll Recovery logo" decoding="async"></a>
         </div>
         <div class="slide soon-slide">
-          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Sole, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/media/hubs/sole-v2.webp" width="1600" height="800" alt="Sole page" decoding="async" loading="lazy" data-fallback-src="/media/logos/sole.png"></div></button>
+          <button class="soonbtn" type="button" aria-expanded="false" aria-label="Sole, coming soon"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><picture><source type="image/avif" srcset="/media/hubs/sole-v2-800.avif 800w, /media/hubs/sole-v2-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/sole-v2-800.webp 800w, /media/hubs/sole-v2-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img src="/media/hubs/sole-v2-800.webp" width="1600" height="800" alt="" decoding="async" loading="lazy" data-fallback-src="/media/logos/sole.png"></picture></div></button>
           <div class="soon" role="group" aria-label="Sole is coming soon"><strong>Coming soon</strong><p>Deals from this brand aren’t open to patients yet.</p><div class="soon-links"><a href="#brands">Partner with us</a><a href="/careers#apply">Apply as a provider</a></div><button class="soon-x" type="button" aria-label="Close">×</button></div>
           <div class="cap"><strong>Sole</strong><span class="tag">Coming soon</span></div>
           <a class="sticker" href="https://yoursole.com/ca" target="_blank" rel="noopener noreferrer" aria-label="Visit the Sole website"><img src="/media/logos/sole.png" alt="Sole logo" decoding="async"></a>
@@ -579,9 +606,9 @@
       <div class="pc-car">
         <div class="pc-track" id="pc-track" tabindex="0" aria-roledescription="carousel" aria-label="Partner hub examples">
           <figure class="pc-slide is-on" aria-roledescription="slide"><div class="pc-frame"><img class="shot" src="/media/partners/member-hub-full-store.webp" width="1200" height="1420" alt="Example member hub with digital physio booking, a recovery store with member pricing, partner deals and perks" decoding="async" loading="lazy"></div><figcaption><b>Example member hub</b>Digital physio, a recovery store, partner deals and perks</figcaption></figure>
-          <figure class="pc-slide" aria-roledescription="slide"><div class="pc-frame"><img class="shot" src="/media/hubs/dr-ho-v3.webp" width="1600" height="800" alt="DR-HO’S hub, live now" decoding="async" loading="lazy" data-fallback-src="/media/logos/dr-hos.svg"><a class="sticker" href="https://drhonow.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the DR-HO’S website"><img src="/media/logos/dr-hos.svg" alt="DR-HO’S logo" decoding="async"></a></div><figcaption><b>DR-HO’S</b>Live now</figcaption></figure>
-          <figure class="pc-slide" aria-roledescription="slide"><div class="pc-frame"><img class="shot" src="/media/hubs/jill-health-v2.webp" width="1600" height="800" alt="Jill Health hub" decoding="async" loading="lazy" data-fallback-src="/media/logos/jill.png"><a class="sticker" href="https://jill.health/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Jill Health website"><img src="/media/logos/jill.png" alt="Jill Health logo" decoding="async"></a></div><figcaption><b>Jill Health</b>Coming soon</figcaption></figure>
-          <figure class="pc-slide" aria-roledescription="slide"><div class="pc-frame"><img class="shot" src="/media/hubs/roll-recovery-v2.webp" width="1600" height="800" alt="Roll Recovery hub" decoding="async" loading="lazy" data-fallback-src="/media/logos/roll-recovery.png"><a class="sticker" href="https://rollrecovery.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Roll Recovery website"><img src="/media/logos/roll-recovery.png" alt="Roll Recovery logo" decoding="async"></a></div><figcaption><b>Roll Recovery</b>Coming soon</figcaption></figure>
+          <figure class="pc-slide" aria-roledescription="slide"><div class="pc-frame"><picture><source type="image/avif" srcset="/media/hubs/dr-ho-v3-800.avif 800w, /media/hubs/dr-ho-v3-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/dr-ho-v3-800.webp 800w, /media/hubs/dr-ho-v3-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img class="shot" src="/media/hubs/dr-ho-v3-800.webp" width="1600" height="800" alt="DR-HO’S hub, live now" decoding="async" loading="lazy" data-fallback-src="/media/logos/dr-hos.svg"></picture><a class="sticker" href="https://drhonow.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the DR-HO’S website"><img src="/media/logos/dr-hos.svg" alt="DR-HO’S logo" decoding="async"></a></div><figcaption><b>DR-HO’S</b>Live now</figcaption></figure>
+          <figure class="pc-slide" aria-roledescription="slide"><div class="pc-frame"><picture><source type="image/avif" srcset="/media/hubs/jill-health-v2-800.avif 800w, /media/hubs/jill-health-v2-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/jill-health-v2-800.webp 800w, /media/hubs/jill-health-v2-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img class="shot" src="/media/hubs/jill-health-v2-800.webp" width="1600" height="800" alt="Jill Health hub" decoding="async" loading="lazy" data-fallback-src="/media/logos/jill.png"></picture><a class="sticker" href="https://jill.health/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Jill Health website"><img src="/media/logos/jill.png" alt="Jill Health logo" decoding="async"></a></div><figcaption><b>Jill Health</b>Coming soon</figcaption></figure>
+          <figure class="pc-slide" aria-roledescription="slide"><div class="pc-frame"><picture><source type="image/avif" srcset="/media/hubs/roll-recovery-v2-800.avif 800w, /media/hubs/roll-recovery-v2-1600.avif 1600w" sizes="(min-width: 800px) 800px, 92vw"><source type="image/webp" srcset="/media/hubs/roll-recovery-v2-800.webp 800w, /media/hubs/roll-recovery-v2-1600.webp 1600w" sizes="(min-width: 800px) 800px, 92vw"><img class="shot" src="/media/hubs/roll-recovery-v2-800.webp" width="1600" height="800" alt="Roll Recovery hub" decoding="async" loading="lazy" data-fallback-src="/media/logos/roll-recovery.png"></picture><a class="sticker" href="https://rollrecovery.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit the Roll Recovery website"><img src="/media/logos/roll-recovery.png" alt="Roll Recovery logo" decoding="async"></a></div><figcaption><b>Roll Recovery</b>Coming soon</figcaption></figure>
         </div>
         <div class="pc-ctl"><div class="pc-dots" id="pc-dots" aria-label="Choose an example"></div><button class="arrow" type="button" id="pc-prev" aria-label="Previous example">←</button><button class="arrow" type="button" id="pc-next" aria-label="Next example">→</button></div>
       </div>
@@ -1039,9 +1066,37 @@
 </script>
 <script src="/js/book.js?v=9" defer></script>
 <script src="/js/care-shell.js?v=4" defer></script>
-<script src="/js/consent.js" defer></script>
+<script src="/js/consent.js?v=2" defer></script>
 <script src="/js/mobile-more.js" defer></script>
 <script src="/js/calming.js" defer></script>
+
+<script>
+(function () {
+  function idle(fn) {
+    function run() {
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 3500 });
+      else setTimeout(fn, 1);
+    }
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run);
+  }
+  idle(function () {
+    if (!document.querySelector('link[href*="calm-extras.css"]')) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = '/css/calm-extras.css?v=5';
+      document.head.appendChild(l);
+    }
+    if (!document.querySelector('script[src*="fridayapp.org/t.js"]')) {
+      var s = document.createElement('script');
+      s.src = 'https://fridayapp.org/t.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+  });
+})();
+</script>
+
 <script>
 // Play the below-fold booking demo only when it is in view.
 (function () {

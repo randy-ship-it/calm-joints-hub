@@ -87,7 +87,7 @@
     el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Cookie choices');
     el.innerHTML =
       '<div class="cc-top">' +
-        '<p class="cc-txt"><b>Cookies, calmly.</b> We use a few essentials to run the site. With your OK, we also measure visits to make it better. Nothing else loads unless you say yes. Questions: <a href="mailto:info@calmjoints.org">info@calmjoints.org</a>.</p>' +
+        '<p class="cc-txt"><b>Cookies, calmly.</b> <span class="cc-rest">We use a few essentials to run the site. With your OK, we also measure visits to make it better. Nothing else loads unless you say yes. Questions: <a href="mailto:info@calmjoints.org">info@calmjoints.org</a>.</span></p>' +
         '<div class="cc-btns">' +
           '<button type="button" class="cc-btn" data-cc="reject">Reject</button>' +
           '<button type="button" class="cc-btn pri" data-cc="accept">Accept</button>' +
@@ -107,7 +107,7 @@
       var act = b.getAttribute('data-cc');
       if (act === 'accept') decide({ analytics: true, marketing: true });
       if (act === 'reject') decide({ analytics: false, marketing: false });
-      if (act === 'manage') { var o = more.hidden; more.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) el.querySelector('#cc-a').focus(); }
+      if (act === 'manage') { var o = more.hidden; more.hidden = !o; el.classList.toggle('is-open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); if (o) el.querySelector('#cc-a').focus(); }
       if (act === 'save') decide({ analytics: el.querySelector('#cc-a').checked, marketing: el.querySelector('#cc-m').checked });
     });
     return el;
@@ -139,9 +139,19 @@
     config: CFG,
   };
 
+  function afterLoadIdle(fn) {
+    function go() {
+      if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 4000 });
+      else setTimeout(fn, 1);
+    }
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go);
+  }
   function init() {
     var c = read();
-    if (c) apply(c); else open();
+    // Delay the first-visit banner so the homepage headline stays LCP, not the cookie text.
+    if (c) afterLoadIdle(function () { apply(c); });
+    else afterLoadIdle(open);
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-cookie-settings]');
       if (a) { e.preventDefault(); open(); }
