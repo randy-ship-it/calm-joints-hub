@@ -40,3 +40,28 @@
   paint('[data-cj-price="initial"]', initial);
   paint('[data-cj-price="followup"]', follow);
 })();
+
+/* Load the MedVibe coming-soon panel only after a tap. Nothing auto-opens. */
+(function () {
+  var loading = false;
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-cj-medvibe-open]');
+    if (!btn) return;
+    e.preventDefault();
+    if (window.__cjMedvibePanel && window.__cjMedvibePanel.open) {
+      window.__cjMedvibePanel.open(btn);
+      return;
+    }
+    if (loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = '/js/medvibe-panel.js?v=1';
+    s.async = true;
+    s.onload = function () {
+      loading = false;
+      if (window.__cjMedvibePanel) window.__cjMedvibePanel.open(btn);
+    };
+    s.onerror = function () { loading = false; };
+    document.head.appendChild(s);
+  });
+})();
