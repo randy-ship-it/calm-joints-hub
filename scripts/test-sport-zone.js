@@ -76,7 +76,7 @@ assert.ok(html.includes('id="zone-physio-book"'));
 assert.ok(html.includes('id="zone-sticky-book"'));
 assert.ok(!html.includes('href="#book"') && !html.includes('id="book"'), 'hash #book would leave the page immediately');
 assert.ok(!html.includes('janeapp.com'), 'booking URL stays in config.js');
-assert.ok(html.includes('src="/config.js"') && html.includes('src="/js/book.js?v=8"'));
+assert.ok(html.includes('src="/config.js"') && html.includes('src="/js/book.js?v=9"'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/r8-cutout.png'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/r3-cutout.png'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/stretchmat-cutout.png'));

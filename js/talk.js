@@ -104,7 +104,7 @@
     var s = document.querySelector('script[data-cjg]');
     if (!s) {
       s = document.createElement('script');
-      s.src = '/js/guide.js?v=25';
+      s.src = '/js/guide.js?v=26';
       s.async = true;
       s.setAttribute('data-cjg', '');
       document.body.appendChild(s);
