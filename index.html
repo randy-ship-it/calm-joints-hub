@@ -132,8 +132,8 @@
   .frame { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -38px rgba(11,29,22,.45); }
   .slide { position: relative; }
   .slide-link { display: block; text-decoration: none; color: inherit; }
-  .sticker { position: absolute; z-index: 2; left: clamp(14px, 2.6%, 24px); top: calc(30px + clamp(8px, 2.2%, 16px)); width: clamp(104px, 20%, 164px); height: clamp(40px, 8%, 62px); display: flex; align-items: center; justify-content: center; padding: 10px 16px; box-sizing: border-box; background: #fff; border-radius: 14px; border: 1px solid rgba(11,29,22,.08); box-shadow: 0 10px 24px -10px rgba(11,29,22,.45), 0 2px 6px rgba(11,29,22,.12); transform: none; transition: transform .2s, box-shadow .2s; }
-  .sticker:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(11,29,22,.5), 0 3px 8px rgba(11,29,22,.14); }
+  .sticker { position: absolute; z-index: 2; left: 50%; top: calc(30px + clamp(8px, 3%, 22px)); width: clamp(104px, 20%, 164px); height: clamp(40px, 8%, 62px); display: flex; align-items: center; justify-content: center; padding: 10px 16px; box-sizing: border-box; background: #fff; border-radius: 14px; border: 1px solid rgba(11,29,22,.08); box-shadow: 0 10px 24px -10px rgba(11,29,22,.45), 0 2px 6px rgba(11,29,22,.12); transform: translateX(-50%) rotate(-3deg); transition: transform .2s, box-shadow .2s; }
+  .sticker:hover { transform: translateX(-50%) rotate(-3deg) translateY(-2px); box-shadow: 0 14px 28px -10px rgba(11,29,22,.5), 0 3px 8px rgba(11,29,22,.14); }
   .sticker:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
   .sticker img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
   .soon { z-index: 3; }
@@ -378,7 +378,7 @@
   .pc-slide.is-on { opacity:1; visibility:visible; transform:none; transition:opacity .55s ease, transform .55s ease, visibility 0s; }
   .pc-frame { position:relative; display:inline-block; max-width:100%; }
   .pc-slide img.shot { display:block; height:min(460px,62vh); width:auto; max-width:100%; object-fit:contain; border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 24px 50px -36px rgba(11,29,22,.45); }
-  .pc-frame .sticker { left:10px; top:12px; width:clamp(52px,12%,100px); height:clamp(22px,5.5%,38px); padding:4px 8px; border-radius:10px; }
+  .pc-frame .sticker { top:12px; width:clamp(52px,12%,100px); height:clamp(22px,5.5%,38px); padding:4px 8px; border-radius:10px; }
   .pc-slide figcaption { font-size:.9rem; color:var(--mute); } .pc-slide figcaption b { display:block; color:var(--ink); font-size:1rem; }
   .pc-dots { display:flex; gap:0; align-items:center; margin-right:auto; }
   .pc-dots button { width:9px; height:9px; padding:7.5px; box-sizing:content-box; background-clip:content-box; border-radius:999px; border:0; background-color:#CFD9D3; cursor:pointer; transition:width .25s, background .25s; }
