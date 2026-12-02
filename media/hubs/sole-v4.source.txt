@@ -1,0 +1,2 @@
+Source: https://www.scalehealth.ca/sole
+Headless Chromium capture of the live hub, 2026-12-02 12:18 America/Toronto. Viewport 1600x900, deviceScaleFactor 2, top crop 1600x800. Waited for network idle, logo load, and spinners to clear. Page rendered with header logo and provider card; no unavailable state in frame.
