@@ -225,3 +225,18 @@ assert.strictEqual(guideBook('/chat', '?src=qr&partner=maple'), 'https://calmjoi
 assert.strictEqual(guideBook('/chat', '?partner=maple'), 'https://calmjoints.janeapp.com/locations/calm-joints/book?partner=maple&src=chat#/discipline/2/treatment/346');
 
 console.log('booking url tests ok');
+
+// Physio swivel Book buttons use data-book-src=home-physio and stay on the official calendar.
+function bookElSrc(href, src) {
+  const el = bookEl('', '', href);
+  const prev = el.getAttribute;
+  el.getAttribute = function (k) {
+    if (k === 'data-book-src') return src;
+    return prev.call(el, k);
+  };
+  return el;
+}
+const physioLink = runBook('/', '', [
+  bookElSrc('https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346', 'home-physio'),
+])[0];
+assert.strictEqual(physioLink.href, JANE_SRC + 'home-physio#/discipline/2/treatment/346');
