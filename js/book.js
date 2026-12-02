@@ -86,7 +86,7 @@
 
   // Placement tags (?src=home-hero and the rest) go before the hash. A src or partner
   // already on the link, or on this page from a PA / QR / partner visit, is left as-is.
-  var PLACEMENT_SRC = { 'home-hero': 1, 'home-nav': 1, 'home-sticky': 1, 'home-card': 1, squash: 1, chat: 1 };
+  var PLACEMENT_SRC = { 'home-hero': 1, 'home-nav': 1, 'home-sticky': 1, 'home-card': 1, 'home-physio': 1, squash: 1, chat: 1 };
   function pageQuery() {
     try { return new URLSearchParams(location.search || ''); } catch (e) { return new URLSearchParams(); }
   }
@@ -132,14 +132,24 @@
     return joinBookUrl(parts);
   }
 
-  document.querySelectorAll('[data-book], a[href="/#book"], a[href="#book"]').forEach(function (el) {
+  var boundBooks = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function bindBook(el) {
+    if (boundBooks) {
+      if (boundBooks.has(el)) return;
+      boundBooks.add(el);
+    }
     var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
     if (!/janeapp\.com/i.test(href)) href = CARE_BOOK;
     el.href = stampSrc(href, placementSrc(el));
     el.removeAttribute('target');
     el.removeAttribute('rel');
     el.addEventListener('click', function () { trackBook(); });
-  });
+  }
+  document.querySelectorAll('[data-book], a[href="/#book"], a[href="#book"]').forEach(bindBook);
+  window.CJBindBookLinks = function (root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('[data-book], a[href="/#book"], a[href="#book"]').forEach(bindBook);
+  };
 })();
 
 /* Call or text Glen: header, under the hero, and footer. Phones hide the header line with the other plain nav links. */
