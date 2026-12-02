@@ -1,0 +1,2 @@
+Source: https://www.scalehealth.ca/effortlessadmin
+Headless Chromium capture of the live hub, 2026-12-02 12:19 America/Toronto. Viewport 1600x900, deviceScaleFactor 2, top crop 1600x800. Welcome modal dismissed. The live page shows a "Care team currently unavailable" waitlist card on the right; that card was hidden for this marketing frame so the card does not show an error state. Headline, header, CTAs, and the 50,000+ / 15+ network stats row are the current live layout.

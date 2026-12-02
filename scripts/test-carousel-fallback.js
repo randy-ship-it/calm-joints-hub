@@ -11,23 +11,23 @@ const demo = fs.readFileSync(path.join(root, 'body-map-demo.html'), 'utf8');
 const squash = fs.readFileSync(path.join(root, 'squash.html'), 'utf8');
 
 assert.ok(index.includes('Trusted by the brands we power'));
-assert.ok(index.includes('src="/media/hubs/effortless-v5-800.webp"'));
+assert.ok(index.includes('src="/media/hubs/effortless-v6-800.webp"'));
 assert.ok(!/src="\/media\/hubs\/effortless-v4\.webp"/.test(index));
 assert.ok(index.includes('data-fallback-src="/media/logos/effortless-admin.png"'));
 assert.ok(index.includes('/js/img-fallback.js?v=1'));
 assert.ok(index.includes('https://www.scalehealth.ca/effortlessadmin'));
-assert.ok(demo.includes('src="/media/hubs/effortless-v5.webp"') || demo.includes('src="/media/hubs/effortless-v5-800.webp"'));
+assert.ok(demo.includes('src="/media/hubs/effortless-v6.webp"') || demo.includes('src="/media/hubs/effortless-v6-800.webp"'));
 assert.ok(!/src="\/media\/hubs\/effortless-v4\.webp"/.test(demo));
 
 const liveHubs = [
-  ['DR-HO’S', 'https://www.scalehealth.ca/dr-ho', '/media/hubs/dr-ho-v4-800.webp'],
-  ['Jill Health', 'https://www.scalehealth.ca/jillhealth', '/media/hubs/jill-health-v2-800.webp'],
-  ['Jack Health', 'https://www.scalehealth.ca/jackhealth', '/media/hubs/jack-health-v2-800.webp'],
-  ['Effortless Admin', 'https://www.scalehealth.ca/effortlessadmin', '/media/hubs/effortless-v5-800.webp'],
-  ['ROLL Recovery', 'https://www.scalehealth.ca/roll-recovery', '/media/hubs/roll-recovery-v2-800.webp'],
-  ['SOLE', 'https://www.scalehealth.ca/sole', '/media/hubs/sole-v3-800.webp'],
-  ['Integrity Fitness', 'https://www.scalehealth.ca/integrity', '/media/hubs/integrity-v1-800.webp'],
-  ['Kalaya', 'https://www.scalehealth.ca/kalaya', '/media/hubs/kalaya-v1-800.webp'],
+  ['DR-HO’S', 'https://www.scalehealth.ca/dr-ho', '/media/hubs/dr-ho-v5-800.webp'],
+  ['Jill Health', 'https://www.scalehealth.ca/jillhealth', '/media/hubs/jill-health-v3-800.webp'],
+  ['Jack Health', 'https://www.scalehealth.ca/jackhealth', '/media/hubs/jack-health-v3-800.webp'],
+  ['Effortless Admin', 'https://www.scalehealth.ca/effortlessadmin', '/media/hubs/effortless-v6-800.webp'],
+  ['ROLL Recovery', 'https://www.scalehealth.ca/roll-recovery', '/media/hubs/roll-recovery-v3-800.webp'],
+  ['SOLE', 'https://www.scalehealth.ca/sole', '/media/hubs/sole-v4-800.webp'],
+  ['Integrity Fitness', 'https://www.scalehealth.ca/integrity', '/media/hubs/integrity-v2-800.webp'],
+  ['Kalaya', 'https://www.scalehealth.ca/kalaya', '/media/hubs/kalaya-v2-800.webp'],
 ];
 const track = index.split('id="track"')[1].split('id="dots"')[0];
 assert.ok(!/coming soon/i.test(track), 'homepage hub carousel should not keep coming-soon slides');
@@ -39,12 +39,12 @@ liveHubs.forEach(function (row) {
   assert.ok(fs.existsSync(path.join(root, src.replace(/^\//, ''))), src + ' missing');
 });
 
-const webp = fs.readFileSync(path.join(root, 'media/hubs/effortless-v5.webp'));
+const webp = fs.readFileSync(path.join(root, 'media/hubs/effortless-v6.webp'));
 assert.strictEqual(webp.slice(0, 4).toString(), 'RIFF');
 assert.strictEqual(webp.slice(8, 12).toString(), 'WEBP');
 assert.ok(webp.length > 10000, 'portal screenshot should be a real image');
 assert.ok(fs.existsSync(path.join(root, 'media/logos/effortless-admin.png')));
-assert.ok(fs.existsSync(path.join(root, 'media/hubs/effortless-v5.source.txt')));
+assert.ok(fs.existsSync(path.join(root, 'media/hubs/effortless-v6.source.txt')));
 
 // Fallback CSS hooks stay on the homepage frames.
 assert.ok(index.includes('.frame img.is-fallback'));
