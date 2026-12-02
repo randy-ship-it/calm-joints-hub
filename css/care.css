@@ -32,6 +32,11 @@ body[data-care-redesign] .care-serif {
   color: var(--care-navy);
 }
 
+/* Insider store card sits on dark green; keep the heading light (WCAG AA). */
+body[data-care-redesign] .ins-card h2 {
+  color: #fff;
+}
+
 /* Nav: Book is the one solid button. Chat is a text link, not a Glen billboard. */
 body[data-care-redesign] .nav-talk,
 body[data-care-redesign] .nav-share { display: none !important; }
