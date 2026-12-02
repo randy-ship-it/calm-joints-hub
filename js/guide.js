@@ -9,7 +9,7 @@
   if (window.CJGuide) return;
   var CFG = window.CALM_JOINTS || {};
   var AGENT_ID = (CFG.guide && CFG.guide.agentId) || '';
-  var BOOK_BASE = 'https://calmjoints.org/';
+  var BOOK_FALLBACK = 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
   // ElevenLabs client SDK (pinned), loaded only when Chat or Voice starts.
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.26.0/+esm';
 
@@ -98,9 +98,33 @@
     }).join('') + '</div>';
   }
 
+  // Direct booking link. src sits before the hash. An src or partner already on the
+  // URL, or on this page (QR, share, partner), is kept. Lead click still goes through noteBookClick.
+  function stampChatSrc(raw) {
+    var hash = '', base = String(raw || ''), cut = base.indexOf('#');
+    if (cut >= 0) { hash = base.slice(cut); base = base.slice(0, cut); }
+    var qmark = base.indexOf('?');
+    var params = new URLSearchParams(qmark >= 0 ? base.slice(qmark + 1) : '');
+    if (qmark >= 0) base = base.slice(0, qmark);
+    if (qs.get('partner') && !params.has('partner')) params.set('partner', qs.get('partner'));
+    if (!params.has('src')) params.set('src', qs.get('src') || CTX.src || 'chat');
+    var query = params.toString();
+    return base + (query ? '?' + query : '') + hash;
+  }
   function bookingUrl(area, province) {
-    var p = new URLSearchParams({ intent: 'book', area: slug(area, 20) || '', province: String(province || '').toUpperCase().slice(0, 2), src: CTX.src || '', venue: CTX.venue || '' });
-    return BOOK_BASE + '?' + p.toString();
+    var stamped = stampChatSrc((CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK);
+    var hash = '', base = stamped, cut = stamped.indexOf('#');
+    if (cut >= 0) { hash = stamped.slice(cut); base = stamped.slice(0, cut); }
+    var qmark = base.indexOf('?');
+    var params = new URLSearchParams(qmark >= 0 ? base.slice(qmark + 1) : '');
+    if (qmark >= 0) base = base.slice(0, qmark);
+    var areaSlug = slug(area, 20);
+    var prov = String(province || '').toUpperCase().slice(0, 2);
+    if (areaSlug && !params.has('area')) params.set('area', areaSlug);
+    if (prov && !params.has('province')) params.set('province', prov);
+    if (CTX.venue && !params.has('venue')) params.set('venue', CTX.venue);
+    var query = params.toString();
+    return base + (query ? '?' + query : '') + hash;
   }
   // Tap-to-ask starter questions shown under Glen's opening message until the first send.
   // Gwen, and any page with its own opener, stay clear of these.
@@ -352,7 +376,8 @@
         p = p || {};
         // A real slot link from get_next_availability opens that day on the Calm Joints booking page.
         var slot = String(p.book_url || '');
-        var url = /^https:\/\/calmjoints\.janeapp\.com\/locations\/calm-joints\/book#\/[a-z0-9_\/-]+$/i.test(slot) ? slot : bookingUrl(p.area, p.province);
+        var slotOk = /^https:\/\/calmjoints\.janeapp\.com\/locations\/calm-joints\/book(?:\?[^#]*)?#\/[a-z0-9_\/-]+$/i.test(slot);
+        var url = slotOk ? stampChatSrc(slot) : bookingUrl(p.area, p.province);
         self.track('book_tool'); noteBookClick(p.area, p.province);
         var w = null; try { w = window.open(url, '_blank', 'noopener'); } catch (e) {}
         self.add('ai', '<p><strong>Book a video visit' + (p.slot_label ? ' — ' + esc(p.slot_label) : '') + '</strong><br>' + T.bookLine + (p.slot_label ? ' Tap the ' + esc(String(p.slot_label).replace(/^.* at /, '')) + ' time to confirm it.' : ' You’ll pick a time on their booking page.') + '</p><p><a class="cjg-btn pri" style="color:#fff;margin-top:.4rem" href="' + esc(url) + '" target="_blank" rel="noopener" data-a="book">Open booking page</a></p>', 'card');

@@ -105,6 +105,123 @@ vm.runInNewContext(bookJs, sandbox);
 assert.ok(/janeapp\.com/.test(String(replaced)), '/?intent=book must go to Jane');
 assert.ok(replaced.includes('area=knee'));
 assert.ok(replaced.includes('src=qr'));
+assert.ok(replaced.indexOf('?src=qr') < replaced.indexOf('#'), 'campaign src stays before the hash');
+assert.ok(!replaced.includes('src=home-hero'), 'a campaign src is not replaced by a placement tag');
 assert.strictEqual(posts.length, 2);
+
+const JANE_SRC = 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=';
+function bookEl(id, className, href) {
+  const el = {
+    id: id || '',
+    className: className || '',
+    href: href || '#',
+    target: '',
+    rel: '',
+    listeners: {},
+    addEventListener(type, fn) { el.listeners[type] = fn; },
+    getAttribute(k) {
+      if (k === 'href') return el.href;
+      if (k === 'data-book-src') return '';
+      return '';
+    },
+    removeAttribute(k) { if (k === 'target') el.target = ''; if (k === 'rel') el.rel = ''; },
+  };
+  return el;
+}
+function runBook(pathname, search, elements) {
+  const ctx = {
+    window: window,
+    URLSearchParams: URLSearchParams,
+    document: {
+      querySelectorAll: () => elements,
+      querySelector: () => null,
+      createElement: () => ({ setAttribute() {}, appendChild() {}, addEventListener() {} }),
+      head: { appendChild() {} },
+      body: { hasAttribute: () => false },
+      addEventListener() {},
+    },
+    location: { pathname: pathname, hash: '', search: search || '', replace() {} },
+    localStorage: { getItem: () => null },
+    fetch: () => Promise.resolve(),
+    navigator: {},
+  };
+  vm.runInNewContext(bookJs, ctx);
+  return elements;
+}
+
+const homeLinks = runBook('/', '', [
+  bookEl('nav-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
+  bookEl('hero-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
+  bookEl('sticky-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
+  bookEl('', 'care-card', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
+]);
+assert.strictEqual(homeLinks[0].href, JANE_SRC + 'home-nav#/discipline/2/treatment/346');
+assert.strictEqual(homeLinks[1].href, JANE_SRC + 'home-hero#/discipline/2/treatment/346');
+assert.strictEqual(homeLinks[2].href, JANE_SRC + 'home-sticky#/discipline/2/treatment/346');
+assert.strictEqual(homeLinks[3].href, JANE_SRC + 'home-card#/discipline/2/treatment/346');
+
+const kept = runBook('/', '', [
+  bookEl('hero-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=qr&partner=maple#/discipline/2/treatment/346'),
+]);
+assert.strictEqual(kept[0].href, 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=qr&partner=maple#/discipline/2/treatment/346');
+
+const campaign = runBook('/', '?src=qr&partner=maple', [
+  bookEl('hero-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=home-hero#/discipline/2/treatment/346'),
+]);
+assert.ok(campaign[0].href.includes('src=qr'), 'page campaign src wins over a placement tag');
+assert.ok(campaign[0].href.includes('partner=maple'));
+assert.ok(!campaign[0].href.includes('src=home-hero'));
+assert.ok(campaign[0].href.indexOf('?') < campaign[0].href.indexOf('#'));
+
+const squashLinks = runBook('/squash', '', [
+  bookEl('zone-hero-book', '', '#'),
+  bookEl('', 'btn btn-book th-book', '#'),
+]);
+assert.strictEqual(squashLinks[0].href, JANE_SRC + 'squash#/discipline/2/treatment/346');
+assert.strictEqual(squashLinks[1].href, JANE_SRC + 'squash#/discipline/2/treatment/346');
+const staffHref = squashLinks[1].href.split('#')[0] + '#/staff_member/95/treatment/346';
+assert.strictEqual(staffHref, JANE_SRC + 'squash#/staff_member/95/treatment/346');
+
+const homeHtml = fs.readFileSync('index.html', 'utf8');
+for (const src of ['home-nav', 'home-hero', 'home-sticky', 'home-card']) {
+  assert.ok(homeHtml.includes('?src=' + src + '#/discipline/2/treatment/346'), src);
+}
+const chatHtml = fs.readFileSync('chat.html', 'utf8');
+assert.ok(chatHtml.includes('?src=chat#/discipline/2/treatment/346'));
+assert.ok(!chatHtml.includes('href="https://calmjoints.org/?intent=book"'));
+const guideJs = fs.readFileSync('js/guide.js', 'utf8');
+assert.ok(guideJs.includes('noteBookClick'), 'booking click still records the lead');
+assert.ok(guideJs.includes("act === 'book'"), 'a booking click still tracks before it leaves');
+assert.ok(guideJs.includes("if (!params.has('src'))"), 'an existing src is not replaced');
+assert.ok(!guideJs.includes("intent: 'book'"));
+
+function guideBook(pathname, search) {
+  const guideWindow = {};
+  vm.runInNewContext(fs.readFileSync('config.js', 'utf8'), { window: guideWindow });
+  const store = {};
+  const ctx = {
+    window: guideWindow,
+    URLSearchParams,
+    crypto: { randomUUID: () => '11111111-1111-1111-1111-111111111111' },
+    location: { pathname, search, hash: '', hostname: 'calmjoints.org' },
+    sessionStorage: { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } },
+    navigator: {},
+    document: {
+      readyState: 'loading',
+      addEventListener() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      createElement: () => ({ style: {}, setAttribute() {}, appendChild() {}, addEventListener() {} }),
+      head: { appendChild() {} },
+      body: { appendChild() {} },
+    },
+  };
+  vm.runInNewContext(guideJs, ctx);
+  return ctx.window.CJGuide.bookingUrl('', '');
+}
+assert.strictEqual(guideBook('/chat', ''), JANE_SRC + 'chat#/discipline/2/treatment/346');
+assert.strictEqual(guideBook('/chat', '?src=qr&partner=maple'), 'https://calmjoints.janeapp.com/locations/calm-joints/book?partner=maple&src=qr#/discipline/2/treatment/346');
+assert.strictEqual(guideBook('/chat', '?partner=maple'), 'https://calmjoints.janeapp.com/locations/calm-joints/book?partner=maple&src=chat#/discipline/2/treatment/346');
 
 console.log('booking url tests ok');

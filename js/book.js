@@ -84,9 +84,58 @@
     return;
   }
 
+  // Placement tags (?src=home-hero and the rest) go before the hash. A src or partner
+  // already on the link, or on this page from a PA / QR / partner visit, is left as-is.
+  var PLACEMENT_SRC = { 'home-hero': 1, 'home-nav': 1, 'home-sticky': 1, 'home-card': 1, squash: 1, chat: 1 };
+  function pageQuery() {
+    try { return new URLSearchParams(location.search || ''); } catch (e) { return new URLSearchParams(); }
+  }
+  function splitBookUrl(raw) {
+    var hash = '', base = String(raw || ''), cut = base.indexOf('#');
+    if (cut >= 0) { hash = base.slice(cut); base = base.slice(0, cut); }
+    var qmark = base.indexOf('?');
+    return {
+      path: qmark >= 0 ? base.slice(0, qmark) : base,
+      params: new URLSearchParams(qmark >= 0 ? base.slice(qmark + 1) : ''),
+      hash: hash,
+    };
+  }
+  function joinBookUrl(parts) {
+    var qs = parts.params.toString();
+    return parts.path + (qs ? '?' + qs : '') + parts.hash;
+  }
+  function placementSrc(el) {
+    var explicit = el.getAttribute && el.getAttribute('data-book-src');
+    if (explicit) return String(explicit).slice(0, 40);
+    var path = String((location && location.pathname) || '/').replace(/\/index\.html$/, '');
+    if (path.length > 1 && path.charAt(path.length - 1) === '/') path = path.slice(0, -1);
+    if (!path) path = '/';
+    var id = el.id || '';
+    if (path === '/squash') return 'squash';
+    if (path === '/') {
+      if (id === 'hero-book') return 'home-hero';
+      if (id === 'nav-book') return 'home-nav';
+      if (id === 'sticky-book') return 'home-sticky';
+      if (/(^|\s)care-card(\s|$)/.test(String(el.className || ''))) return 'home-card';
+    }
+    return '';
+  }
+  function stampSrc(raw, src) {
+    var parts = splitBookUrl(raw);
+    var page = pageQuery();
+    var pageSrc = page.get('src') || '';
+    var pagePartner = page.get('partner') || '';
+    if (pagePartner && !parts.params.has('partner')) parts.params.set('partner', pagePartner);
+    var current = parts.params.get('src') || '';
+    if (pageSrc && (!current || PLACEMENT_SRC[current])) parts.params.set('src', pageSrc);
+    else if (!current && src) parts.params.set('src', src);
+    return joinBookUrl(parts);
+  }
+
   document.querySelectorAll('[data-book], a[href="/#book"], a[href="#book"]').forEach(function (el) {
     var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
-    if (!/janeapp\.com/i.test(href)) el.href = CARE_BOOK;
+    if (!/janeapp\.com/i.test(href)) href = CARE_BOOK;
+    el.href = stampSrc(href, placementSrc(el));
     el.removeAttribute('target');
     el.removeAttribute('rel');
     el.addEventListener('click', function () { trackBook(); });
