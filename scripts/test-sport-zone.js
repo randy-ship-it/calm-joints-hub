@@ -76,7 +76,7 @@ assert.ok(html.includes('id="zone-physio-book"'));
 assert.ok(html.includes('id="zone-sticky-book"'));
 assert.ok(!html.includes('href="#book"') && !html.includes('id="book"'), 'hash #book would leave the page immediately');
 assert.ok(!html.includes('janeapp.com'), 'booking URL stays in config.js');
-assert.ok(html.includes('src="/config.js"') && html.includes('src="/js/book.js?v=9"'));
+assert.ok(html.includes('src="/config.js"') && html.includes('src="/js/book.js?v=12"'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/r8-cutout.png'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/r3-cutout.png'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/stretchmat-cutout.png'));
@@ -266,10 +266,10 @@ for (const f of ['club-qr-squash.jpg', 'club-qr-tennis.jpg', 'club-qr-pickleball
 const window = {};
 vm.runInNewContext(fs.readFileSync('config.js', 'utf8'), { window });
 const booking = window.CALM_JOINTS.booking.primaryUrl;
-assert.strictEqual(booking, 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346');
+assert.strictEqual(booking, 'https://www.scalehealth.ca/calmjoints/portal');
 const bookJs = fs.readFileSync('js/book.js', 'utf8');
 assert.ok(bookJs.includes('el.href = CARE_BOOK') || bookJs.includes('el.href = CARE_BOOK;') || bookJs.includes('CARE_BOOK'));
-assert.ok(bookJs.includes('janeapp.com'));
+assert.ok(bookJs.includes('scalehealth.ca/calmjoints/portal'));
 
 const held = JSON.parse(JSON.stringify(catalog));
 held.skus.push({
@@ -325,7 +325,7 @@ for (const page of pages) {
   assert.ok(body.includes('data-sport="' + page.sport.sport_id + '"'));
   assert.ok(body.includes('data-path="' + page.sport.route + '"'));
   assert.ok(body.includes('/js/sport-insider.js?v=6'));
-  assert.ok(body.includes('src="/config.js"') && body.includes('src="/js/book.js?v=8"'));
+  assert.ok(body.includes('src="/config.js"') && body.includes('src="/js/book.js?v=12"'));
   assert.ok(!body.includes('janeapp.com'));
   assert.ok(body.includes(page.sport.hero_image.license));
   assert.ok(body.includes(page.sport.hero_image.author));

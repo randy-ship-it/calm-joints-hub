@@ -1,6 +1,6 @@
 /**
  * Calm Joints hub — runtime config.
- * Booking goes straight to the Calm Joints booking page.
+ * Booking goes straight to the Calm Joints portal.
  */
 window.CALM_JOINTS = {
   brand: {
@@ -8,7 +8,7 @@ window.CALM_JOINTS = {
     contact: 'info@calmjoints.org',
   },
   booking: {
-    primaryUrl: 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346',
+    primaryUrl: 'https://www.scalehealth.ca/calmjoints/portal',
     embedUrl: null,
     providerListApi: null,
     status: 'partner-clinic',

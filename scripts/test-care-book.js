@@ -23,7 +23,7 @@ for (const [name, txt] of [['index', home], ['book', book], ['css', css], ['book
 
 assert.ok(home.includes('data-care-redesign'));
 assert.ok(!home.includes('data-calming-pop'));
-assert.ok(home.includes('calmjoints.janeapp.com'));
+assert.ok(home.includes('https://www.scalehealth.ca/calmjoints/portal'));
 assert.ok(home.includes('$139'));
 assert.ok(home.includes('$99'));
 assert.ok(home.includes('Coming soon, powered by MedVibe'));
@@ -33,7 +33,7 @@ assert.ok(!/js\/medvibe-panel\.js/.test(home), 'panel script must not ship on th
 assert.ok(!/<iframe[^>]*medvibe/i.test(home), 'no MedVibe iframe on home');
 assert.ok(!home.includes('$150'));
 assert.ok(!home.includes('$89'));
-assert.ok(home.includes('calmjoints.janeapp.com'));
+assert.ok(home.includes('https://www.scalehealth.ca/calmjoints/portal'));
 assert.ok(!home.includes('$129'));
 assert.ok(!home.includes('$189'));
 assert.ok(!/60-minute|30-minute|60 minutes|30 minutes/.test(home));
@@ -47,7 +47,7 @@ assert.ok(book.includes('id="tab-md"'));
 assert.ok(book.includes('$139'));
 assert.ok(book.includes('$99'));
 assert.ok(book.includes('MD visits coming soon'));
-assert.ok(book.includes('calmjoints.janeapp.com'));
+assert.ok(book.includes('https://www.scalehealth.ca/calmjoints/portal'));
 assert.ok(!book.includes('$129'));
 assert.ok(!book.includes('$189'));
 assert.ok(!/60 minutes|30 minutes/.test(book));
@@ -56,7 +56,7 @@ assert.ok(book.includes('/api/openings') || fs.readFileSync('js/care-book.js', '
 assert.ok(openings.includes('listOpenings'));
 assert.ok(lead.includes('cj-winback') || lead.includes('cj-booking-partial'));
 
-assert.ok(bookJs.includes("CARE_BOOK") && bookJs.includes("janeapp.com"));
+assert.ok(bookJs.includes("CARE_BOOK") && bookJs.includes("scalehealth.ca/calmjoints/portal"));
 assert.ok(bookJs.includes("location.replace(dest)"));
 assert.ok(!/loadGuide\(/.test(bookJs), 'book.js should not auto-load the guide for Book clicks');
 

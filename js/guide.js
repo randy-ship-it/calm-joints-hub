@@ -9,7 +9,8 @@
   if (window.CJGuide) return;
   var CFG = window.CALM_JOINTS || {};
   var AGENT_ID = (CFG.guide && CFG.guide.agentId) || '';
-  var BOOK_FALLBACK = 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
+  var BOOK_FALLBACK = 'https://www.scalehealth.ca/calmjoints/portal';
+  var BOOK_PORTAL = 'https://www.scalehealth.ca/calmjoints/portal';
   // ElevenLabs client SDK (pinned), loaded only when Chat or Voice starts.
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.26.0/+esm';
 
@@ -112,6 +113,9 @@
     return base + (query ? '?' + query : '') + hash;
   }
   function bookingUrl(area, province) {
+    // Booking goes to the Calm Joints portal exactly as given (no tags appended).
+    var primary = (CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK;
+    if (primary.indexOf(BOOK_PORTAL) === 0) return primary;
     var stamped = stampChatSrc((CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK);
     var hash = '', base = stamped, cut = stamped.indexOf('#');
     if (cut >= 0) { hash = stamped.slice(cut); base = stamped.slice(0, cut); }
@@ -377,7 +381,8 @@
         // A real slot link from get_next_availability opens that day on the Calm Joints booking page.
         var slot = String(p.book_url || '');
         var slotOk = /^https:\/\/calmjoints\.janeapp\.com\/locations\/calm-joints\/book(?:\?[^#]*)?#\/[a-z0-9_\/-]+$/i.test(slot);
-        var url = slotOk ? stampChatSrc(slot) : bookingUrl(p.area, p.province);
+        var portalOnly = String((CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK).indexOf(BOOK_PORTAL) === 0;
+        var url = (slotOk && !portalOnly) ? stampChatSrc(slot) : bookingUrl(p.area, p.province);
         self.track('book_tool'); noteBookClick(p.area, p.province);
         var w = null; try { w = window.open(url, '_blank', 'noopener'); } catch (e) {}
         self.add('ai', '<p><strong>Book a video visit' + (p.slot_label ? ' — ' + esc(p.slot_label) : '') + '</strong><br>' + T.bookLine + (p.slot_label ? ' Tap the ' + esc(String(p.slot_label).replace(/^.* at /, '')) + ' time to confirm it.' : ' You’ll pick a time on their booking page.') + '</p><p><a class="cjg-btn pri" style="color:#fff;margin-top:.4rem" href="' + esc(url) + '" target="_blank" rel="noopener" data-a="book">Open booking page</a></p>', 'card');
