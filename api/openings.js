@@ -27,7 +27,7 @@ module.exports = async function handler(req, res) {
       count: 0,
       slots: [],
       days: {},
-      booking_page: 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346',
+      booking_page: 'https://www.scalehealth.ca/calmjoints/portal',
       message: 'Live availability could not be read right now. You can still open the booking page to pick a time.',
     });
   }
