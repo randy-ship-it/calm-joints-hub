@@ -132,8 +132,9 @@ const fetchImpl = async (url) => {
   assert.strictEqual(data.price, 139);
   assert.ok(data.days['2099-03-01']);
   assert.strictEqual(data.days['2099-03-01'].count, 2);
-  assert.ok(data.slots[0].book_url.includes('/staff_member/91/treatment/346/2099-03-01'));
+  assert.strictEqual(data.slots[0].book_url, 'https://www.scalehealth.ca/calmjoints/portal');
+  assert.strictEqual(data.booking_page, 'https://www.scalehealth.ca/calmjoints/portal');
   assert.ok(!JSON.stringify(data).includes('Rukavina'), 'no clinician names in the calendar payload');
-  assert.ok(bookUrl(91, 346, new Date('2099-03-01T15:00:00-05:00')).includes('2099-03-01'));
+  assert.strictEqual(bookUrl(91, 346, new Date('2099-03-01T15:00:00-05:00')), 'https://www.scalehealth.ca/calmjoints/portal');
   console.log('care book tests ok');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -96,7 +96,7 @@
     });
 
     var note = el('p', 'ps-note');
-    note.textContent = 'When you book, you’ll see an available registered Ontario physiotherapist — one of the people here, or another member of the team.';
+    note.textContent = 'When you book, you’ll pick an available registered Ontario physiotherapist in the Calm Joints portal.';
 
     viewport.appendChild(track);
     root.appendChild(kicker);

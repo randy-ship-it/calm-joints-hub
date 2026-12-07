@@ -41,7 +41,7 @@ assert.ok(snapshot.physios.length === new Set(snapshot.physios.map((p) => p.id))
 
 const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 assert.ok(index.includes('id="physio-swivel"'));
-assert.ok(index.includes('/js/physio-swivel.js?v=2'));
+assert.ok(index.includes('/js/physio-swivel.js?v=3'));
 assert.ok(index.includes('/css/care.css?v=9'));
 assert.ok(index.includes('/js/book.js?v=12'));
 const js = fs.readFileSync(path.join(__dirname, '..', 'js/physio-swivel.js'), 'utf8');
