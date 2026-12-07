@@ -254,7 +254,9 @@ body[data-care-redesign] .sticky #sticky-talk {
   pointer-events: auto;
   z-index: 1;
 }
-.ps-photo { flex: 0 0 42%; max-width: 168px; background: #eef3f2; overflow: hidden; }
+.ps-photo { flex: 0 0 42%; max-width: 168px; background: #eef3f2; overflow: hidden; display: block; cursor: pointer; }
+.ps-name-link { color: inherit; text-decoration: none; }
+.ps-name-link:hover, .ps-name-link:focus-visible { text-decoration: underline; }
 .ps-photo img {
   width: 100%;
   height: 100%;

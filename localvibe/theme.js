@@ -18,7 +18,7 @@ window.LOCALVIBE_THEME = {
   networkCapture: 0.03,                        // guesstimate share of local recovery views seen by the brand network
   ctas: {
     // Digital booking is first. href is a working link even if scripts fail.
-    book: { label: 'Book a video visit', href: 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346', attrs: { 'data-book': '', 'data-book-direct': '' } },
+    book: { label: 'Book a video visit', href: 'https://www.scalehealth.ca/calmjoints/portal', attrs: { 'data-book': '', 'data-book-direct': '' } },
     chat: { label: 'Chat with Glen or Gwen', href: '/chat', attrs: {} },
     store: { label: 'Insider’s Store', href: 'https://www.scalehealth.ca/calmjoints?src=cjsite&place=localvibe', attrs: { 'data-store-place': 'localvibe' } }
   },

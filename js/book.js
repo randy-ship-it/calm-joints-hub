@@ -3,6 +3,8 @@
  * disclaimer first, then Chat, Voice, or Book a video visit, plus a quick
  * triage email form. The booking page URL lives in config.js only
  * (CALM_JOINTS.booking.primaryUrl). /?intent=book&... goes straight to it.
+ * Since 2026-12-07 every booking hand-off goes to the Calm Joints portal
+ * (https://www.scalehealth.ca/calmjoints/portal), exactly as-is: no src or partner query is added.
  */
 (function () {
   var cfg = window.CALM_JOINTS || {};
@@ -41,7 +43,7 @@
   // The guide may open the official booking page with window.open; credit the PA on that hand-off too.
   try {
     var _open = window.open;
-    window.open = function (u) { try { if (/janeapp\.com/i.test(String(u || ''))) paBook('jane_open'); } catch (e) {} return _open.apply(window, arguments); };
+    window.open = function (u) { try { if (/janeapp\.com|scalehealth\.ca\/calmjoints\/portal/i.test(String(u || ''))) paBook('jane_open'); } catch (e) {} return _open.apply(window, arguments); };
   } catch (e) {}
 
   function trackBook() {
@@ -62,7 +64,10 @@
   // Booking hand-off: /?intent=book, /#book, and [data-book] go to the official booking calendar.
   // In-site calendar remains at /book as a fallback, not the primary CTA.
   var qs = new URLSearchParams(location.search);
-  var CARE_BOOK = (cfg.booking && cfg.booking.primaryUrl) || 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
+  var PORTAL = 'https://www.scalehealth.ca/calmjoints/portal';
+  var CARE_BOOK = (cfg.booking && cfg.booking.primaryUrl) || PORTAL;
+  // The portal link is used exactly as given; calendar placement tags are not appended to it.
+  var BOOK_IS_PORTAL = CARE_BOOK.indexOf(PORTAL) === 0;
   if (qs.get('intent') === 'book' || location.hash === '#book') {
     trackBook();
     try {
@@ -74,7 +79,7 @@
     qs.forEach(function (v, k) {
       if (k !== 'intent' && v) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
     });
-    if (q.length) {
+    if (q.length && !BOOK_IS_PORTAL) {
       var hash = '';
       var cut = dest.indexOf('#');
       if (cut >= 0) { hash = dest.slice(cut); dest = dest.slice(0, cut); }
@@ -138,9 +143,14 @@
       if (boundBooks.has(el)) return;
       boundBooks.add(el);
     }
-    var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
-    if (!/janeapp\.com/i.test(href)) href = CARE_BOOK;
-    el.href = stampSrc(href, placementSrc(el));
+    if (BOOK_IS_PORTAL) {
+      // Every Book control (including per-physio calendar links) goes straight to the portal.
+      el.href = CARE_BOOK;
+    } else {
+      var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
+      if (!/janeapp\.com/i.test(href)) href = CARE_BOOK;
+      el.href = stampSrc(href, placementSrc(el));
+    }
     el.removeAttribute('target');
     el.removeAttribute('rel');
     el.addEventListener('click', function () { trackBook(); });

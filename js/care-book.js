@@ -168,7 +168,9 @@
 
   document.getElementById('physio-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var url = (state.slot && state.slot.book_url) || state.booking_page;
+    // Booking finishes on the Calm Joints portal (config.js primaryUrl), not a calendar slot link.
+    var primary = (window.CALM_JOINTS && window.CALM_JOINTS.booking && window.CALM_JOINTS.booking.primaryUrl) || '';
+    var url = /scalehealth\.ca\/calmjoints\/portal/.test(primary) ? primary : ((state.slot && state.slot.book_url) || state.booking_page);
     if (!url) return;
     var status = document.getElementById('physio-status');
     status.textContent = 'Opening the official booking page…';

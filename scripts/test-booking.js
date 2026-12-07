@@ -2,12 +2,12 @@ const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
 
-const JANE = 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
+const PORTAL = 'https://www.scalehealth.ca/calmjoints/portal';
 const OLD = 'scalehealth.janeapp.com/locations/scale-health-x-dr-ho/book';
 
 const window = {};
 vm.runInNewContext(fs.readFileSync('config.js', 'utf8'), { window });
-assert.strictEqual(window.CALM_JOINTS.booking.primaryUrl, JANE);
+assert.strictEqual(window.CALM_JOINTS.booking.primaryUrl, PORTAL);
 assert.strictEqual(window.CALM_JOINTS.booking.status, 'partner-clinic');
 
 const pages = [
@@ -49,7 +49,7 @@ assert.ok(!handoff.includes('#book'), 'partner handoff still routes through the 
 
 const bookJs = fs.readFileSync('js/book.js', 'utf8');
 assert.ok(bookJs.includes('booking.primaryUrl'));
-assert.ok(bookJs.includes('janeapp.com') && bookJs.includes('CARE_BOOK'), 'Book goes to the official Jane calendar');
+assert.ok(bookJs.includes(PORTAL) && bookJs.includes('CARE_BOOK'), 'Book goes to the Calm Joints portal');
 assert.ok(!bookJs.includes(OLD));
 
 const posts = [];
@@ -86,14 +86,14 @@ const sandbox = {
 sandbox.window = window;
 vm.runInNewContext(bookJs, sandbox);
 for (const el of links) {
-  assert.ok(/janeapp\.com/.test(el.href), 'Book controls point at the official Jane calendar');
+  assert.strictEqual(el.href, PORTAL, 'Book controls point at the portal');
 }
 assert.strictEqual(replaced, null, 'a normal page load must stay on the site');
-assert.strictEqual(posts.length, 0, 'pointing at Jane is not a completed booking');
+assert.strictEqual(posts.length, 0, 'pointing at the portal is not a completed booking');
 
 sandbox.location.hash = '#book';
 vm.runInNewContext(bookJs, sandbox);
-assert.ok(/janeapp\.com/.test(String(replaced)), '/#book must go to Jane');
+assert.strictEqual(replaced, PORTAL, '/#book must go to the portal');
 assert.strictEqual(posts.length, 1);
 assert.strictEqual(posts[0].body.event, 'book');
 assert.strictEqual(posts[0].body.slug, 'maple-tennis-club');
@@ -102,26 +102,21 @@ replaced = null;
 sandbox.location.hash = '';
 sandbox.location.search = '?intent=book&area=knee&province=ON&src=qr&venue=beach-volleyball';
 vm.runInNewContext(bookJs, sandbox);
-assert.ok(/janeapp\.com/.test(String(replaced)), '/?intent=book must go to Jane');
-assert.ok(replaced.includes('area=knee'));
-assert.ok(replaced.includes('src=qr'));
-assert.ok(replaced.indexOf('?src=qr') < replaced.indexOf('#'), 'campaign src stays before the hash');
-assert.ok(!replaced.includes('src=home-hero'), 'a campaign src is not replaced by a placement tag');
+assert.strictEqual(replaced, PORTAL, '/?intent=book goes to the portal link exactly as given');
 assert.strictEqual(posts.length, 2);
 
-const JANE_SRC = 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=';
-function bookEl(id, className, href) {
+function bookEl(id, className, href, src) {
   const el = {
     id: id || '',
     className: className || '',
     href: href || '#',
-    target: '',
-    rel: '',
+    target: '_blank',
+    rel: 'noopener',
     listeners: {},
     addEventListener(type, fn) { el.listeners[type] = fn; },
     getAttribute(k) {
       if (k === 'href') return el.href;
-      if (k === 'data-book-src') return '';
+      if (k === 'data-book-src') return src || '';
       return '';
     },
     removeAttribute(k) { if (k === 'target') el.target = ''; if (k === 'rel') el.rel = ''; },
@@ -149,50 +144,36 @@ function runBook(pathname, search, elements) {
   return elements;
 }
 
-const homeLinks = runBook('/', '', [
-  bookEl('nav-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
-  bookEl('hero-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
-  bookEl('sticky-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
-  bookEl('', 'care-card', 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346'),
-]);
-assert.strictEqual(homeLinks[0].href, JANE_SRC + 'home-nav#/discipline/2/treatment/346');
-assert.strictEqual(homeLinks[1].href, JANE_SRC + 'home-hero#/discipline/2/treatment/346');
-assert.strictEqual(homeLinks[2].href, JANE_SRC + 'home-sticky#/discipline/2/treatment/346');
-assert.strictEqual(homeLinks[3].href, JANE_SRC + 'home-card#/discipline/2/treatment/346');
-
-const kept = runBook('/', '', [
-  bookEl('hero-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=qr&partner=maple#/discipline/2/treatment/346'),
-]);
-assert.strictEqual(kept[0].href, 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=qr&partner=maple#/discipline/2/treatment/346');
-
-const campaign = runBook('/', '?src=qr&partner=maple', [
-  bookEl('hero-book', '', 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=home-hero#/discipline/2/treatment/346'),
-]);
-assert.ok(campaign[0].href.includes('src=qr'), 'page campaign src wins over a placement tag');
-assert.ok(campaign[0].href.includes('partner=maple'));
-assert.ok(!campaign[0].href.includes('src=home-hero'));
-assert.ok(campaign[0].href.indexOf('?') < campaign[0].href.indexOf('#'));
-
-const squashLinks = runBook('/squash', '', [
-  bookEl('zone-hero-book', '', '#'),
-  bookEl('', 'btn btn-book th-book', '#'),
-]);
-assert.strictEqual(squashLinks[0].href, JANE_SRC + 'squash#/discipline/2/treatment/346');
-assert.strictEqual(squashLinks[1].href, JANE_SRC + 'squash#/discipline/2/treatment/346');
-const staffHref = squashLinks[1].href.split('#')[0] + '#/staff_member/95/treatment/346';
-assert.strictEqual(staffHref, JANE_SRC + 'squash#/staff_member/95/treatment/346');
+const OLD_JANE = 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
+// Every Book control on the home page, a campaign visit, squash per-physio links, and the physio swivel all go to the portal.
+for (const [path, search, els] of [
+  ['/', '', [bookEl('nav-book', '', OLD_JANE), bookEl('hero-book', '', PORTAL), bookEl('sticky-book', '', '#'), bookEl('', 'care-card', OLD_JANE)]],
+  ['/', '?src=qr&partner=maple', [bookEl('hero-book', '', PORTAL)]],
+  ['/squash', '', [bookEl('zone-hero-book', '', '#'), bookEl('', 'btn btn-book th-book', OLD_JANE.split('#')[0] + '#/staff_member/95/treatment/346')]],
+  ['/', '', [bookEl('', 'ps-book', PORTAL, 'home-physio'), bookEl('', 'ps-photo', PORTAL, 'home-physio')]],
+]) {
+  for (const el of runBook(path, search, els)) {
+    assert.strictEqual(el.href, PORTAL, path + search + ' ' + (el.id || el.className));
+    assert.strictEqual(el.target, '', 'portal opens in the same tab');
+  }
+}
 
 const homeHtml = fs.readFileSync('index.html', 'utf8');
-for (const src of ['home-nav', 'home-hero', 'home-sticky', 'home-card']) {
-  assert.ok(homeHtml.includes('?src=' + src + '#/discipline/2/treatment/346'), src);
+assert.ok(!homeHtml.includes('janeapp.com'), 'no home Book link points at Jane');
+for (const id of ['nav-book', 'hero-book', 'sticky-book']) {
+  assert.ok(new RegExp('id="' + id + '" href="' + PORTAL.replace(/\./g, '\\.') + '"').test(homeHtml), id);
+}
+assert.ok(homeHtml.includes('class="care-card" href="' + PORTAL + '"'));
+for (const page of ['chat.html', 'chat-glen.html', 'chat-gwen.html', 'book.html']) {
+  const html = fs.readFileSync(page, 'utf8');
+  assert.ok(!html.includes('janeapp.com'), page + ' booking fallback goes to the portal');
+  assert.ok(html.includes(PORTAL), page);
 }
 const chatHtml = fs.readFileSync('chat.html', 'utf8');
-assert.ok(chatHtml.includes('?src=chat#/discipline/2/treatment/346'));
 assert.ok(!chatHtml.includes('href="https://calmjoints.org/?intent=book"'));
 const guideJs = fs.readFileSync('js/guide.js', 'utf8');
 assert.ok(guideJs.includes('noteBookClick'), 'booking click still records the lead');
 assert.ok(guideJs.includes("act === 'book'"), 'a booking click still tracks before it leaves');
-assert.ok(guideJs.includes("if (!params.has('src'))"), 'an existing src is not replaced');
 assert.ok(!guideJs.includes("intent: 'book'"));
 
 function guideBook(pathname, search) {
@@ -220,23 +201,11 @@ function guideBook(pathname, search) {
   vm.runInNewContext(guideJs, ctx);
   return ctx.window.CJGuide.bookingUrl('', '');
 }
-assert.strictEqual(guideBook('/chat', ''), JANE_SRC + 'chat#/discipline/2/treatment/346');
-assert.strictEqual(guideBook('/chat', '?src=qr&partner=maple'), 'https://calmjoints.janeapp.com/locations/calm-joints/book?partner=maple&src=qr#/discipline/2/treatment/346');
-assert.strictEqual(guideBook('/chat', '?partner=maple'), 'https://calmjoints.janeapp.com/locations/calm-joints/book?partner=maple&src=chat#/discipline/2/treatment/346');
+assert.strictEqual(guideBook('/chat', ''), PORTAL);
+assert.strictEqual(guideBook('/chat', '?src=qr&partner=maple'), PORTAL);
+
+const swivel = fs.readFileSync('js/physio-swivel.js', 'utf8');
+assert.ok(swivel.includes("var BOOK = '" + PORTAL + "'"));
+assert.ok(swivel.includes("el('a', 'ps-photo'") && swivel.includes("'ps-name-link'"), 'clicking the person books too');
 
 console.log('booking url tests ok');
-
-// Physio swivel Book buttons use data-book-src=home-physio and stay on the official calendar.
-function bookElSrc(href, src) {
-  const el = bookEl('', '', href);
-  const prev = el.getAttribute;
-  el.getAttribute = function (k) {
-    if (k === 'data-book-src') return src;
-    return prev.call(el, k);
-  };
-  return el;
-}
-const physioLink = runBook('/', '', [
-  bookElSrc('https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346', 'home-physio'),
-])[0];
-assert.strictEqual(physioLink.href, JANE_SRC + 'home-physio#/discipline/2/treatment/346');

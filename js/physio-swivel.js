@@ -2,7 +2,7 @@
 (function () {
   var ROOT_ID = 'physio-swivel';
   var INTERVAL = 3000;
-  var BOOK = 'https://calmjoints.janeapp.com/locations/calm-joints/book?src=home-physio#/discipline/2/treatment/346';
+  var BOOK = 'https://www.scalehealth.ca/calmjoints/portal';
   var root = document.getElementById(ROOT_ID);
   if (!root) return;
 
@@ -36,7 +36,8 @@
       var item = el('li', 'ps-card' + (i === 0 ? ' is-on' : ''));
       item.setAttribute('data-i', String(i));
       if (i !== 0) item.setAttribute('aria-hidden', 'true');
-      var photo = el('div', 'ps-photo');
+      // Clicking the person (photo or name) books too, same as the Book button.
+      var photo = el('a', 'ps-photo', { href: BOOK, 'data-book': '', 'data-book-src': 'home-physio', tabindex: '-1', 'aria-hidden': 'true' });
       var img = el('img', '', {
         alt: p.alt || ('Portrait of ' + p.fullName),
         width: '640',
@@ -53,7 +54,9 @@
       photo.appendChild(img);
       var meta = el('div', 'ps-meta');
       var name = el('strong', 'ps-name');
-      name.textContent = p.name || p.fullName;
+      var nameLink = el('a', 'ps-name-link', { href: BOOK, 'data-book': '', 'data-book-src': 'home-physio' });
+      nameLink.textContent = p.name || p.fullName;
+      name.appendChild(nameLink);
       var cred = el('span', 'ps-cred');
       cred.textContent = (p.title || 'Physiotherapist') + (p.region ? ' · ' + p.region : '');
       meta.appendChild(name);
