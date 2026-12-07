@@ -159,7 +159,7 @@ const sms = require('../lib/guide-sms');
   const AR = (w, a) => w.emit('message', JSON.stringify({ type: 'agent_response', agent_response_event: { agent_response: a } }));
   const TC = (w) => w.emit('message', JSON.stringify({ type: 'client_tool_call', client_tool_call: { tool_name: 'open_booking', tool_call_id: 't1', parameters: { book_url: 'https://www.scalehealth.ca/calmjoints/portal' } } }));
   class OpenWS extends FakeWS { send(raw) { const m = JSON.parse(raw); if (m.type === 'user_message') { setTimeout(() => AR(this, 'Great, let me open that for you now.'), 10); setTimeout(() => TC(this), 1500); }
-    if (m.type === 'client_tool_result') setTimeout(() => AR(this, "You'll book that with Calm Joints: https://www.scalehealth.ca/calmjoints/portal Tap the 8:00 AM time."), 1200); } }
+    if (m.type === 'client_tool_result') setTimeout(() => AR(this, "You'll book that with Calm Joints: https://www.scalehealth.ca/calmjoints/portal 8:00 AM is open. Tap Book to grab it in the Calm Joints portal."), 1200); } }
   r = await sms.handleSms({ From: P, FromCountry: 'CA', Body: 'the 8 AM works' }, env, { fetch: fakeFetch(log, []), WebSocket: OpenWS });
   assert.ok(r.reply.includes("You'll book that with Calm Joints: https://www.scalehealth.ca/calmjoints/portal"), r.reply);
   // ...and if the follow-up never comes, we add the link ourselves

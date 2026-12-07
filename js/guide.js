@@ -385,7 +385,7 @@
         var url = (slotOk && !portalOnly) ? stampChatSrc(slot) : bookingUrl(p.area, p.province);
         self.track('book_tool'); noteBookClick(p.area, p.province);
         var w = null; try { w = window.open(url, '_blank', 'noopener'); } catch (e) {}
-        self.add('ai', '<p><strong>Book a video visit' + (p.slot_label ? ' — ' + esc(p.slot_label) : '') + '</strong><br>' + T.bookLine + (p.slot_label ? ' Tap the ' + esc(String(p.slot_label).replace(/^.* at /, '')) + ' time to confirm it.' : ' You’ll pick a time on their booking page.') + '</p><p><a class="cjg-btn pri" style="color:#fff;margin-top:.4rem" href="' + esc(url) + '" target="_blank" rel="noopener" data-a="book">Open booking page</a></p>', 'card');
+        self.add('ai', '<p><strong>Book a video visit' + (p.slot_label ? ' — ' + esc(p.slot_label) : '') + '</strong><br>' + T.bookLine + (p.slot_label ? ' ' + esc(String(p.slot_label).replace(/^(\w)/, function (c) { return c.toUpperCase(); })) + ' is open. Tap Book to grab it in the Calm Joints portal.' : ' You’ll pick a time in the Calm Joints portal.') + '</p><p><a class="cjg-btn pri" style="color:#fff;margin-top:.4rem" href="' + esc(url) + '" target="_blank" rel="noopener" data-a="book">Book</a></p>', 'card');
         return 'Booking page ' + (w ? 'opened in a new tab' : 'link shown as a button') + ': ' + url;
       },
       save_lead: function (p) {
