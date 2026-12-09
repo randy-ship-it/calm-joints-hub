@@ -39,7 +39,7 @@ assert.ok(snapshot.physios.every((p) => /Ontario/.test(p.region)));
 assert.ok(snapshot.physios.every((p) => isSafePhotoUrl(p.photo)));
 assert.ok(snapshot.physios.length === new Set(snapshot.physios.map((p) => p.id)).size, 'unique providers');
 
-const index = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const index = fs.readFileSync(path.join(__dirname, '..', 'classic-home.html'), 'utf8');
 assert.ok(index.includes('id="physio-swivel"'));
 assert.ok(index.includes('/js/physio-swivel.js?v=3'));
 assert.ok(index.includes('/css/care.css?v=9'));

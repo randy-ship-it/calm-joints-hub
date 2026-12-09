@@ -501,7 +501,7 @@ async function main() {
   const fatScale = scaleCopyBody(fatBody);
   assert.ok(fatScale.tags.length < 12, `scale tags ${fatScale.tags.length}`);
   assert.ok(fatScale.tags.includes('type:provider') && fatScale.tags.includes('calmjoints-staff'));
-  const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const home = fs.readFileSync(path.join(__dirname, '..', 'classic-home.html'), 'utf8');
   assert.ok(home.includes("localStorage.getItem('cj_ref')"));
   assert.ok(home.includes("formId === 'talk-form'") && home.includes('cjStoredRef()'));
   assert.ok(home.includes('window.cjStoredRef'));

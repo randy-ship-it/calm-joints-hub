@@ -6,7 +6,7 @@ const path = require('path');
 const fallback = require('../js/img-fallback');
 
 const root = path.join(__dirname, '..');
-const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'classic-home.html'), 'utf8');
 const demo = fs.readFileSync(path.join(root, 'body-map-demo.html'), 'utf8');
 const squash = fs.readFileSync(path.join(root, 'squash.html'), 'utf8');
 

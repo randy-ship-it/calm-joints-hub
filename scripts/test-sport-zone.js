@@ -19,7 +19,7 @@ function jpegSize(buf) {
   throw new Error('jpeg size not found');
 }
 
-const home = fs.readFileSync('index.html', 'utf8');
+const home = fs.readFileSync('classic-home.html', 'utf8');
 const nav = home.match(/class="nav-store" href="([^"]+)" data-store-place="nav">([^<]+)</);
 const card = home.match(/class="ins-card" href="([^"]+)" data-store-place="home">/);
 assert.ok(nav, 'homepage nav store link');
@@ -166,8 +166,8 @@ assert.ok(html.includes('src="/media/squash/grand-central-toc-2019.jpg"'));
 assert.ok(html.includes('content="https://calmjoints.org/media/squash/share-preview.jpg"'));
 assert.equal((html.match(/media\/squash\/share-preview\.jpg/g) || []).length, 2, 'share image is og and twitter only');
 assert.ok(!html.includes('src="/media/squash/share-preview.jpg"'));
-assert.ok(fs.readFileSync('index.html', 'utf8').includes('/media/cj-og-1200x630.png'));
-assert.ok(!fs.readFileSync('index.html', 'utf8').includes('share-preview'));
+assert.ok(fs.readFileSync('classic-home.html', 'utf8').includes('/media/cj-og-1200x630.png'));
+assert.ok(!fs.readFileSync('classic-home.html', 'utf8').includes('share-preview'));
 const shareJpg = fs.readFileSync('media/squash/share-preview.jpg');
 assert.deepStrictEqual(jpegSize(shareJpg), { w: 1179, h: 840 });
 assert.ok(html.includes('Photo: <a href="https://commons.wikimedia.org/wiki/File:Squash_Tournament_of_Champions_2019,_Grand_Central_Station,_NYC.jpg">Huerndy</a>'));
@@ -289,7 +289,7 @@ assert.ok(alias.ALIAS_MATCHER.includes('squash$'));
 const mid = fs.readFileSync('middleware.js', 'utf8');
 assert.ok(mid.includes('squash$'));
 assert.ok(fs.readFileSync('sitemap.xml', 'utf8').includes('https://calmjoints.org/squash'));
-const homeNow = fs.readFileSync('index.html', 'utf8');
+const homeNow = fs.readFileSync('classic-home.html', 'utf8');
 assert.ok(!homeNow.includes('squash-tease'));
 assert.ok(!homeNow.includes('racquet-teases'));
 assert.ok(!homeNow.includes('Squash Insiders'));
@@ -387,7 +387,7 @@ assert.ok(badminton.html.includes('href="/racquets">Racquets</a>'));
 assert.ok(html.includes('>Badminton</a>') && html.includes('href="/racquets">Racquets</a>'));
 assert.ok(fs.readFileSync('sitemap.xml', 'utf8').includes('https://calmjoints.org/badminton'));
 assert.ok(fs.readFileSync('sitemap.xml', 'utf8').includes('https://calmjoints.org/racquets'));
-assert.ok(fs.readFileSync('index.html', 'utf8').includes('data-foot-racquets'));
+assert.ok(fs.readFileSync('classic-home.html', 'utf8').includes('data-foot-racquets'));
 const indexHtml = renderRacquetsIndex(family, pages);
 assert.strictEqual(fs.readFileSync('racquets.html', 'utf8'), indexHtml, 'racquets.html is stale; run node scripts/build-sport-pages.js');
 for (const href of ['/squash', '/tennis', '/pickleball', '/paddle', '/badminton']) {

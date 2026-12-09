@@ -11,7 +11,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 assert.ok(!fs.existsSync(path.join(root, 'localdemand/index.html')), 'localdemand/index.html must not exist (it would shadow the rewrite)');
 assert.ok(!fs.existsSync(path.join(root, 'scripts/sync-localdemand.mjs')) && !fs.existsSync(path.join(root, '.github/workflows/sync-localdemand.yml')), 'old localdemand sync must stay removed');
 
-const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const home = fs.readFileSync(path.join(root, 'classic-home.html'), 'utf8');
 const partners = fs.readFileSync(path.join(root, 'partners.html'), 'utf8');
 assert.ok(home.includes('href="/localdemand"') && home.includes('Check local demand near you'));
 assert.ok(partners.includes('href="/localdemand"') && partners.includes('Check local demand near you'));

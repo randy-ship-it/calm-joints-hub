@@ -42,5 +42,5 @@ assert.ok(html.includes('translateY'));
 assert.ok(html.includes('p.focus'));
 assert.ok(html.includes('href="/report"'));
 assert.ok(fs.readFileSync('sitemap.xml', 'utf8').includes('https://calmjoints.org/team'));
-assert.ok(fs.readFileSync('index.html', 'utf8').includes('href="/team"'));
+assert.ok(fs.readFileSync('classic-home.html', 'utf8').includes('href="/team"'));
 console.log('team: all checks passed');
