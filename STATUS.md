@@ -25,7 +25,7 @@ Both forms post to Friday `POST https://fridayapp.org/api/intake` with `site: ca
 
 Public index is on. Canonical / Open Graph / Twitter / sitemap / robots point at `https://calmjoints.org/`.
 
-Interim Jane booking CTA is still in place (`config.js` → `booking.status = interim-jane`).
+Booking: every Book CTA goes to https://www.scalehealth.ca/calmjoints/portal?book=1 (Juvonno). `/` hands visitors to the Calm Joints hub landing (home-handoff.html); the old home page (index.html) is kept in the repo but not served.
 
 Deploy path is GitHub → Vercel only. No Replit publish. `scalehealthnew` / Scale Connect Hub were **not** touched.
 

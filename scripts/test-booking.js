@@ -2,7 +2,7 @@ const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
 
-const PORTAL = 'https://www.scalehealth.ca/calmjoints/portal';
+const PORTAL = 'https://www.scalehealth.ca/calmjoints/portal?book=1';
 const OLD = 'scalehealth.janeapp.com/locations/scale-health-x-dr-ho/book';
 
 const window = {};
@@ -161,10 +161,10 @@ for (const [path, search, els] of [
 const homeHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok(!homeHtml.includes('janeapp.com'), 'no home Book link points at Jane');
 for (const id of ['nav-book', 'hero-book', 'sticky-book']) {
-  assert.ok(new RegExp('id="' + id + '" href="' + PORTAL.replace(/\./g, '\\.') + '"').test(homeHtml), id);
+  assert.ok(new RegExp('id="' + id + '" href="' + PORTAL.replace(/[.?]/g, '\\$&') + '"').test(homeHtml), id);
 }
 assert.ok(homeHtml.includes('class="care-card" href="' + PORTAL + '"'));
-for (const page of ['chat.html', 'chat-glen.html', 'chat-gwen.html', 'book.html']) {
+for (const page of ['chat.html', 'chat-glen.html', 'chat-gwen.html']) {
   const html = fs.readFileSync(page, 'utf8');
   assert.ok(!html.includes('janeapp.com'), page + ' booking fallback goes to the portal');
   assert.ok(html.includes(PORTAL), page);
@@ -209,3 +209,16 @@ assert.ok(swivel.includes("var BOOK = '" + PORTAL + "'"));
 assert.ok(swivel.includes("el('a', 'ps-photo'") && swivel.includes("'ps-name-link'"), 'clicking the person books too');
 
 console.log('booking url tests ok');
+
+// No Jane links anywhere in what the site serves (booking runs on Juvonno through the Calm Joints hub on scalehealth.ca).
+{
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+    if (['node_modules', '.git', 'scripts', 'sql', 'data'].includes(e.name)) return [];
+    const p = d + '/' + e.name;
+    return e.isDirectory() ? walk(p) : [p];
+  });
+  const served = walk('.').filter((p) => /\.(html|js|txt|md|json|xml)$/.test(p) && !/^\.\/(GUIDE|STATUS|README|EMAIL-LOG)/.test(p));
+  for (const p of served) assert.ok(!/janeapp\.com/i.test(fs.readFileSync(p, 'utf8')), p + ' still links to Jane');
+  assert.ok(!fs.existsSync('api/openings.js'), 'Jane openings API is gone');
+}
+console.log('no Jane links');

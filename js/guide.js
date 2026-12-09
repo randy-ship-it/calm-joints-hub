@@ -9,8 +9,8 @@
   if (window.CJGuide) return;
   var CFG = window.CALM_JOINTS || {};
   var AGENT_ID = (CFG.guide && CFG.guide.agentId) || '';
-  var BOOK_FALLBACK = 'https://www.scalehealth.ca/calmjoints/portal';
-  var BOOK_PORTAL = 'https://www.scalehealth.ca/calmjoints/portal';
+  var BOOK_FALLBACK = 'https://www.scalehealth.ca/calmjoints/portal?book=1';
+  var BOOK_PORTAL = 'https://www.scalehealth.ca/calmjoints/portal?book=1';
   // ElevenLabs client SDK (pinned), loaded only when Chat or Voice starts.
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.26.0/+esm';
 
@@ -379,10 +379,7 @@
       open_booking: function (p) {
         p = p || {};
         // A real slot link from get_next_availability opens that day on the Calm Joints booking page.
-        var slot = String(p.book_url || '');
-        var slotOk = /^https:\/\/calmjoints\.janeapp\.com\/locations\/calm-joints\/book(?:\?[^#]*)?#\/[a-z0-9_\/-]+$/i.test(slot);
-        var portalOnly = String((CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK).indexOf(BOOK_PORTAL) === 0;
-        var url = (slotOk && !portalOnly) ? stampChatSrc(slot) : bookingUrl(p.area, p.province);
+        var url = bookingUrl(p.area, p.province);
         self.track('book_tool'); noteBookClick(p.area, p.province);
         var w = null; try { w = window.open(url, '_blank', 'noopener'); } catch (e) {}
         self.add('ai', '<p><strong>Book a video visit' + (p.slot_label ? ' — ' + esc(p.slot_label) : '') + '</strong><br>' + T.bookLine + (p.slot_label ? ' ' + esc(String(p.slot_label).replace(/^(\w)/, function (c) { return c.toUpperCase(); })) + ' is open. Tap Book to grab it in the Calm Joints portal.' : ' You’ll pick a time in the Calm Joints portal.') + '</p><p><a class="cjg-btn pri" style="color:#fff;margin-top:.4rem" href="' + esc(url) + '" target="_blank" rel="noopener" data-a="book">Book</a></p>', 'card');

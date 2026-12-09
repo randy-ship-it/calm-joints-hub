@@ -50,7 +50,7 @@ This site does not call `/api/webhooks/calmjoints/*`.
 
 If Friday is unconfigured or returns non-2xx, the handler still writes a local JSONL row and, when a database URL is set, a Neon row, then returns the same friendly success. The stored envelope is `{ "type", "source": "calmjoints.org", "payload": <Friday body>, "received_at", "notify_email": "info@calmjoints.org" }`. `/tmp` on Vercel is ephemeral — Neon (`NEON_DATABASE_URL`, `DATABASE_URL`, or `POSTGRES_URL`, table `calm_joints_intakes`) is the durable copy when Friday is down. `INTAKE_STORE_PATH` overrides the JSONL file (default `data/intakes.jsonl` off Vercel).
 
-Booking links read `config.js` → `booking.primaryUrl` and open the CHI Calm Joints location on Jane.
+Booking links read `config.js` → `booking.primaryUrl` and open the Calm Joints hub booking flow on scalehealth.ca (Juvonno).
 
 ## Cookies, analytics and Calming Newsletters
 

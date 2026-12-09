@@ -2,7 +2,7 @@
 (function () {
   var ROOT_ID = 'physio-swivel';
   var INTERVAL = 3000;
-  var BOOK = 'https://www.scalehealth.ca/calmjoints/portal';
+  var BOOK = 'https://www.scalehealth.ca/calmjoints/portal?book=1';
   var root = document.getElementById(ROOT_ID);
   if (!root) return;
 
