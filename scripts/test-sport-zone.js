@@ -266,7 +266,7 @@ for (const f of ['club-qr-squash.jpg', 'club-qr-tennis.jpg', 'club-qr-pickleball
 const window = {};
 vm.runInNewContext(fs.readFileSync('config.js', 'utf8'), { window });
 const booking = window.CALM_JOINTS.booking.primaryUrl;
-assert.strictEqual(booking, 'https://www.scalehealth.ca/calmjoints/portal');
+assert.strictEqual(booking, 'https://www.scalehealth.ca/calmjoints/portal?book=1');
 const bookJs = fs.readFileSync('js/book.js', 'utf8');
 assert.ok(bookJs.includes('el.href = CARE_BOOK') || bookJs.includes('el.href = CARE_BOOK;') || bookJs.includes('CARE_BOOK'));
 assert.ok(bookJs.includes('scalehealth.ca/calmjoints/portal'));

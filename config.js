@@ -1,6 +1,6 @@
 /**
  * Calm Joints hub — runtime config.
- * Booking goes straight to the Calm Joints portal.
+ * Booking goes straight to the Calm Joints hub on scalehealth.ca (booking runs on Juvonno).
  */
 window.CALM_JOINTS = {
   brand: {
@@ -8,18 +8,15 @@ window.CALM_JOINTS = {
     contact: 'info@calmjoints.org',
   },
   booking: {
-    primaryUrl: 'https://www.scalehealth.ca/calmjoints/portal',
+    primaryUrl: 'https://www.scalehealth.ca/calmjoints/portal?book=1',
     embedUrl: null,
     providerListApi: null,
     status: 'partner-clinic',
     label: 'Book a physiotherapist',
-    calendarUrl: '/book',
-    // ONE-LINE FLAG: set assessmentPromoPriceReady to true after Chris updates Jane treatment 346 from $139 to $129.
-    // Checked Jane live 2026-11-29 1:31 PM ET: Initial Physio Assess (346) is still $139; follow-up (347) is $99.
-    assessmentPromoPriceReady: false,
+    // Prices and times come from the booking flow on scalehealth.ca (Juvonno). The assessment price there is $149.
     services: {
-      initial: { id: 346, name: 'Physio assessment', minutes: 60, price: 139, promoPrice: 129 },
-      followup: { id: 347, name: 'Follow-up visit', minutes: 30, price: 99 },
+      initial: { name: 'Physio assessment', price: 149 },
+      followup: { name: 'Follow-up visit' },
     },
   },
   // MD soft-launch: no partner name or booking URL yet. Do not name a partner or offer a dead book link.

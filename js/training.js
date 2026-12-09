@@ -1,5 +1,5 @@
 /*
- * Street-team training sandbox. This file must never talk to Jane, live payments,
+ * Street-team training sandbox. This file must never talk to the live booking system, live payments,
  * Friday tracking, or any booking, order, or KPI endpoint. Card numbers stay in the
  * browser and are not stored.
  */
@@ -13,13 +13,13 @@
       id: 'initial',
       name: 'Initial video assessment',
       duration: 'Assessment',
-      detail: 'The public member rate is $139. This training visit is not billed and no card is asked for.',
+      detail: 'This training visit is not billed and no card is asked for.',
     },
     {
       id: 'followup',
       name: 'Follow-up video visit',
-      duration: '30 minutes',
-      detail: 'The public member rate is $99. This training visit is not billed and no card is asked for.',
+      duration: 'Follow-up',
+      detail: 'This training visit is not billed and no card is asked for.',
     },
   ];
 

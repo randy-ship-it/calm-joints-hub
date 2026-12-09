@@ -88,11 +88,12 @@
     "api/squash-insider.js": { "includeFiles": "lib/**" },
     "api/squash-wishlist-admin.js": { "includeFiles": "lib/**" },
     "api/resume.js": { "includeFiles": "lib/**" },
-    "api/openings.js": { "includeFiles": "lib/**" },
     "api/funnel.js": { "includeFiles": "lib/**" },
     "api/booking-lead.js": { "includeFiles": "lib/**" }
   },
   "routes": [
+    { "src": "/(index(\\.html)?)?", "dest": "/home-handoff.html" },
+    { "src": "/book(\\.html)?/?", "status": 307, "headers": { "Location": "https://www.scalehealth.ca/calmjoints/portal?book=1&src=cjsite" } },
     { "src": "/near-you/?", "dest": "/localvibe/index.html" },
     { "src": "/hub/dr-ho/?", "status": 307, "headers": { "Location": "https://www.scalehealth.ca/dr-ho" } },
     { "src": "/localdemand/?", "dest": "/localvibe/index.html" },

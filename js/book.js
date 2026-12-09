@@ -3,8 +3,8 @@
  * disclaimer first, then Chat, Voice, or Book a video visit, plus a quick
  * triage email form. The booking page URL lives in config.js only
  * (CALM_JOINTS.booking.primaryUrl). /?intent=book&... goes straight to it.
- * Since 2026-12-07 every booking hand-off goes to the Calm Joints portal
- * (https://www.scalehealth.ca/calmjoints/portal), exactly as-is: no src or partner query is added.
+ * Since 2026-12-07 every booking hand-off goes to the Calm Joints hub on scalehealth.ca, where the booking
+ * runs on Juvonno (https://www.scalehealth.ca/calmjoints/portal?book=1), exactly as-is: no src or partner query is added.
  */
 (function () {
   var cfg = window.CALM_JOINTS || {};
@@ -34,7 +34,7 @@
     if (!c || Date.now() - paSent < 3000) return;
     paSent = Date.now();
     try {
-      var b = JSON.stringify({ site: location.hostname, path: location.pathname, e: 'book_click', l: label || 'jane_open', qr: 'pa-' + c, us: 'pa', um: 'qr', uc: c.toLowerCase() });
+      var b = JSON.stringify({ site: location.hostname, path: location.pathname, e: 'book_click', l: label || 'book_open', qr: 'pa-' + c, us: 'pa', um: 'qr', uc: c.toLowerCase() });
       if (!(navigator.sendBeacon && navigator.sendBeacon('https://fridayapp.org/api/track', new Blob([b], { type: 'text/plain' }))))
         fetch('https://fridayapp.org/api/track', { method: 'POST', body: b, keepalive: true, mode: 'no-cors', credentials: 'omit' });
     } catch (e) {}
@@ -43,11 +43,11 @@
   // The guide may open the official booking page with window.open; credit the PA on that hand-off too.
   try {
     var _open = window.open;
-    window.open = function (u) { try { if (/janeapp\.com|scalehealth\.ca\/calmjoints\/portal/i.test(String(u || ''))) paBook('jane_open'); } catch (e) {} return _open.apply(window, arguments); };
+    window.open = function (u) { try { if (/scalehealth\.ca\/calmjoints/i.test(String(u || ''))) paBook('book_open'); } catch (e) {} return _open.apply(window, arguments); };
   } catch (e) {}
 
   function trackBook() {
-    paBook('jane_open');
+    paBook('book_open');
     try {
       var r = JSON.parse(localStorage.getItem('cj_ref') || 'null');
       if (r && r.slug && Date.now() - r.at < 30 * 864e5) {
@@ -62,9 +62,9 @@
   }
 
   // Booking hand-off: /?intent=book, /#book, and [data-book] go to the official booking calendar.
-  // In-site calendar remains at /book as a fallback, not the primary CTA.
+  // /book also lands there.
   var qs = new URLSearchParams(location.search);
-  var PORTAL = 'https://www.scalehealth.ca/calmjoints/portal';
+  var PORTAL = 'https://www.scalehealth.ca/calmjoints/portal?book=1';
   var CARE_BOOK = (cfg.booking && cfg.booking.primaryUrl) || PORTAL;
   // The portal link is used exactly as given; calendar placement tags are not appended to it.
   var BOOK_IS_PORTAL = CARE_BOOK.indexOf(PORTAL) === 0;
@@ -148,7 +148,7 @@
       el.href = CARE_BOOK;
     } else {
       var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
-      if (!/janeapp\.com/i.test(href)) href = CARE_BOOK;
+      href = CARE_BOOK;
       el.href = stampSrc(href, placementSrc(el));
     }
     el.removeAttribute('target');
