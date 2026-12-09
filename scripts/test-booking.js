@@ -11,7 +11,7 @@ assert.strictEqual(window.CALM_JOINTS.booking.primaryUrl, PORTAL);
 assert.strictEqual(window.CALM_JOINTS.booking.status, 'partner-clinic');
 
 const pages = [
-  'index.html',
+  'classic-home.html',
   'partners.html',
   'p.html',
   'blog/index.html',
@@ -29,7 +29,7 @@ for (const page of pages) {
   assert.ok(!html.includes('OK, book with DR-HO'), page + ' still has the DR-HO booking confirm');
 }
 
-const home = fs.readFileSync('index.html', 'utf8');
+const home = fs.readFileSync('classic-home.html', 'utf8');
 assert.equal((home.match(/data-book[ >]/g) || []).length, 4, 'nav, hero, sticky, and physio card Book controls');
 assert.equal((home.match(/data-book data-book-direct/g) || []).length, 3, 'Book now goes straight to booking');
 assert.ok((home.match(/data-talk /g) || []).length >= 2, 'Chat remains available');
@@ -158,7 +158,7 @@ for (const [path, search, els] of [
   }
 }
 
-const homeHtml = fs.readFileSync('index.html', 'utf8');
+const homeHtml = fs.readFileSync('classic-home.html', 'utf8');
 assert.ok(!homeHtml.includes('janeapp.com'), 'no home Book link points at Jane');
 for (const id of ['nav-book', 'hero-book', 'sticky-book']) {
   assert.ok(new RegExp('id="' + id + '" href="' + PORTAL.replace(/[.?]/g, '\\$&') + '"').test(homeHtml), id);
@@ -222,3 +222,12 @@ console.log('booking url tests ok');
   assert.ok(!fs.existsSync('api/openings.js'), 'Jane openings API is gone');
 }
 console.log('no Jane links');
+
+// "/" is the hand-off page (index.html): it sends visitors to the Calm Joints hub; the old home lives in classic-home.html and is not served.
+{
+  const h = fs.readFileSync('index.html', 'utf8');
+  assert.ok(h.includes('https://www.scalehealth.ca/calmjoints'), 'home hands off to the hub');
+  assert.ok(/src="\/js\/book\.js\?v=\d+"/.test(h) && h.includes('src="/config.js"'), 'home keeps referral + intent=book handling');
+  assert.ok(/classic-home/.test(fs.readFileSync('vercel.json', 'utf8')), 'classic home is blocked');
+  console.log('home hand-off ok');
+}

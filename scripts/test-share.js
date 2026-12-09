@@ -79,7 +79,7 @@ for (const f of ['chat.html', 'chat-glen.html', 'chat-gwen.html', 'js/guide.js',
   assert.ok(!/\b(CHI|Clairvoyant|Align|Jane|Scale|Birch|BirchReserve|Silver Birch)\b/.test(src), f + ' has a name that must not reach visitors');
 }
 // Site footers carry no legal/sender boilerplate (it lives only in outbound email footers).
-for (const f of ['index.html', 'partners.html', 'chat.html', 'chat-glen.html', 'chat-gwen.html', 'careers.html', 'partner.html', 'p.html', 'sales.html', ...fs.readdirSync('blog').filter((n) => n.endsWith('.html')).map((n) => 'blog/' + n)]) {
+for (const f of ['classic-home.html', 'partners.html', 'chat.html', 'chat-glen.html', 'chat-gwen.html', 'careers.html', 'partner.html', 'p.html', 'sales.html', ...fs.readdirSync('blog').filter((n) => n.endsWith('.html')).map((n) => 'blog/' + n)]) {
   const src = fs.readFileSync(f, 'utf8');
   assert.ok(!/trade name of|operated by Clairvoyant/i.test(src), f + ' still shows the trade-name/sender line');
 }
@@ -111,7 +111,7 @@ for (const g of ['glen', 'gwen']) {
 }
 assert.ok(vj.routes.findIndex((r) => r.dest === '/chat-glen') < vj.routes.findIndex((r) => r.status === 404), 'guide routes come first');
 // Placements: homepage block + header/menu sheet, /chat gate + header + chat card + post-help card.
-const home = fs.readFileSync('index.html', 'utf8');
+const home = fs.readFileSync('classic-home.html', 'utf8');
 assert.ok(home.includes('data-cjs-mount data-place="home"') && home.includes('data-cjs-open="header"'));
 const gj = fs.readFileSync('js/guide.js', 'utf8');
 assert.ok(gj.includes("qs.get('src') || qs.get('ref')") && gj.includes('window.CJ_PAGE_GUIDE') && gj.includes('openSheet'));

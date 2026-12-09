@@ -120,7 +120,7 @@ const L = require('../lib/partner-ledger');
   assert.ok(partners.includes('/partner-terms') && partners.includes('/report'));
   const terms = fs.readFileSync('partner-terms.html', 'utf8');
   assert.ok(terms.includes('25%') && terms.includes('$500') && terms.includes('T4A') && terms.includes('ask once'));
-  for (const f of ['index.html', 'partners.html', 'privacy.html', 'careers.html', 'blog/index.html']) {
+  for (const f of ['classic-home.html', 'partners.html', 'privacy.html', 'careers.html', 'blog/index.html']) {
     assert.ok(fs.readFileSync(f, 'utf8').includes('href="/report"'), f + ' footer missing report');
   }
   assert.ok(fs.readFileSync('vercel.json', 'utf8').includes('api/poster-report.js'));
