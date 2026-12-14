@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "ignoreCommand": "node scripts/test-sms-origin.js >/dev/null 2>&1 || exit 0; exit 1",
   "headers": [
     {
       "source": "/(.*)",
