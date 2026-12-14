@@ -112,10 +112,28 @@
     var query = params.toString();
     return base + (query ? '?' + query : '') + hash;
   }
+  function portalWithSource(raw) {
+    if (window.CJBookAttrUrl) { try { return window.CJBookAttrUrl(raw, CTX.src || 'chat'); } catch (e) {} }
+    var hash = '', base = String(raw || ''), cut = base.indexOf('#');
+    if (cut >= 0) { hash = base.slice(cut); base = base.slice(0, cut); }
+    var qm = base.indexOf('?');
+    var params = new URLSearchParams(qm >= 0 ? base.slice(qm + 1) : '');
+    if (qm >= 0) base = base.slice(0, qm);
+    var saved = {};
+    try { var r = JSON.parse(localStorage.getItem('cj_attr') || 'null'); if (r && r.p && Date.now() - r.at < 30 * 864e5) saved = r.p; } catch (e) {}
+    ['src', 'partner', 'clinic', 'venue', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+      var v = String(qs.get(k) || saved[k] || '').replace(/[^A-Za-z0-9_.:-]+/g, '-').slice(0, 60);
+      if (k === 'src' && !v) v = CTX.src || 'chat';
+      if (k === 'venue' && !v) v = CTX.venue || '';
+      if (v && !params.has(k)) params.set(k, v);
+    });
+    var query = params.toString();
+    return base + (query ? '?' + query : '') + hash;
+  }
   function bookingUrl(area, province) {
-    // Booking goes to the Calm Joints portal exactly as given (no tags appended).
+    // Booking goes to the Calm Joints portal, carrying the visitor's source (2026-12-14): src, partner, clinic, venue, utm_*.
     var primary = (CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK;
-    if (primary.indexOf(BOOK_PORTAL) === 0) return primary;
+    if (primary.indexOf(BOOK_PORTAL) === 0) return portalWithSource(primary);
     var stamped = stampChatSrc((CFG.booking && CFG.booking.primaryUrl) || BOOK_FALLBACK);
     var hash = '', base = stamped, cut = stamped.indexOf('#');
     if (cut >= 0) { hash = stamped.slice(cut); base = stamped.slice(0, cut); }

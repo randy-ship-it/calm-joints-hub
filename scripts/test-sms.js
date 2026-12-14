@@ -165,7 +165,7 @@ const sms = require('../lib/guide-sms');
   // ...and if the follow-up never comes, we add the link ourselves
   class OpenNoFollowWS extends FakeWS { send(raw) { const m = JSON.parse(raw); if (m.type === 'user_message') { setTimeout(() => AR(this, 'Great, let me open that for you now.'), 10); setTimeout(() => TC(this), 300); } } }
   r = await sms.handleSms({ From: P, FromCountry: 'CA', Body: 'the 8 AM works' }, { ...env, CJ_SMS_BUDGET_MS: 9000 }, { fetch: fakeFetch(log, []), WebSocket: OpenNoFollowWS });
-  assert.ok(r.reply.endsWith("You'll book with Calm Joints here: https://www.scalehealth.ca/calmjoints/portal?book=1"), r.reply);
+  assert.ok(r.reply.endsWith("You'll book with Calm Joints here: https://www.scalehealth.ca/calmjoints/portal?book=1&src=sms"), r.reply);
   assert.ok(!/partner clinic/i.test(r.reply));
   // TwiML escaping
   assert.ok(sms.twiml('a < b & c').includes('<Message>a &lt; b &amp; c</Message>'));

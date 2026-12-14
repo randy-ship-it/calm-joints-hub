@@ -43,7 +43,7 @@ const index = fs.readFileSync(path.join(__dirname, '..', 'classic-home.html'), '
 assert.ok(index.includes('id="physio-swivel"'));
 assert.ok(index.includes('/js/physio-swivel.js?v=3'));
 assert.ok(index.includes('/css/care.css?v=9'));
-assert.ok(index.includes('/js/book.js?v=12'));
+assert.ok(index.includes('/js/book.js?v=13'));
 const js = fs.readFileSync(path.join(__dirname, '..', 'js/physio-swivel.js'), 'utf8');
 assert.ok(js.includes('3000'));
 assert.ok(js.includes('prefers-reduced-motion'));

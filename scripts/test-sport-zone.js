@@ -76,7 +76,7 @@ assert.ok(html.includes('id="zone-physio-book"'));
 assert.ok(html.includes('id="zone-sticky-book"'));
 assert.ok(!html.includes('href="#book"') && !html.includes('id="book"'), 'hash #book would leave the page immediately');
 assert.ok(!html.includes('janeapp.com'), 'booking URL stays in config.js');
-assert.ok(html.includes('src="/config.js"') && html.includes('src="/js/book.js?v=12"'));
+assert.ok(html.includes('src="/config.js"') && html.includes('src="/js/book.js?v=13"'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/r8-cutout.png'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/r3-cutout.png'));
 assert.ok(html.includes('https://www.scalehealth.ca/images/roll-recovery/stretchmat-cutout.png'));
@@ -325,7 +325,7 @@ for (const page of pages) {
   assert.ok(body.includes('data-sport="' + page.sport.sport_id + '"'));
   assert.ok(body.includes('data-path="' + page.sport.route + '"'));
   assert.ok(body.includes('/js/sport-insider.js?v=6'));
-  assert.ok(body.includes('src="/config.js"') && body.includes('src="/js/book.js?v=12"'));
+  assert.ok(body.includes('src="/config.js"') && body.includes('src="/js/book.js?v=13"'));
   assert.ok(!body.includes('janeapp.com'));
   assert.ok(body.includes(page.sport.hero_image.license));
   assert.ok(body.includes(page.sport.hero_image.author));

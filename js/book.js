@@ -4,7 +4,8 @@
  * triage email form. The booking page URL lives in config.js only
  * (CALM_JOINTS.booking.primaryUrl). /?intent=book&... goes straight to it.
  * Since 2026-12-07 every booking hand-off goes to the Calm Joints hub on scalehealth.ca, where the booking
- * runs on Juvonno (https://www.scalehealth.ca/calmjoints/portal?book=1), exactly as-is: no src or partner query is added.
+ * runs on Juvonno (https://www.scalehealth.ca/calmjoints/portal?book=1). Since 2026-12-14 the hand-off carries the
+ * visitor's source (src, partner, clinic, venue, utm_*), from this page or saved from an earlier QR/SMS/partner visit.
  */
 (function () {
   var cfg = window.CALM_JOINTS || {};
@@ -28,6 +29,45 @@
     } catch (e) {}
     return '';
   }
+
+  // Source attribution for the portal hand-off (2026-12-14). Keys on this page's query are saved
+  // 30 days (cj_attr) so a QR scan -> browse -> Book still credits the scan. Never overwrites keys already on the link.
+  var ATTR_KEYS = ['src', 'partner', 'clinic', 'venue', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  function cleanAttr(v) { return String(v || '').replace(/[^A-Za-z0-9_.:-]+/g, '-').slice(0, 60); }
+  (function () {
+    try {
+      var q1 = new URLSearchParams(location.search), got = {}, n = 0;
+      ATTR_KEYS.forEach(function (k) { var v = cleanAttr(q1.get(k)); if (v) { got[k] = v; n++; } });
+      if (n) localStorage.setItem('cj_attr', JSON.stringify({ p: got, at: Date.now() }));
+    } catch (e) {}
+  })();
+  function savedAttr() {
+    try {
+      var r = JSON.parse(localStorage.getItem('cj_attr') || 'null');
+      if (r && r.p && Date.now() - r.at < 30 * 864e5) return r.p;
+    } catch (e) {}
+    return {};
+  }
+  function attrUrl(raw, fallbackSrc) {
+    var hash = '', base = String(raw || ''), cut = base.indexOf('#');
+    if (cut >= 0) { hash = base.slice(cut); base = base.slice(0, cut); }
+    var qm = base.indexOf('?');
+    var params = new URLSearchParams(qm >= 0 ? base.slice(qm + 1) : '');
+    if (qm >= 0) base = base.slice(0, qm);
+    var a = savedAttr();
+    try { var q2 = new URLSearchParams(location.search); ATTR_KEYS.forEach(function (k) { var v = cleanAttr(q2.get(k)); if (v) a[k] = v; }); } catch (e) {}
+    try {
+      var ref = JSON.parse(localStorage.getItem('cj_ref') || 'null');
+      if (!a.partner && ref && ref.slug && Date.now() - ref.at < 30 * 864e5) a.partner = cleanAttr(ref.slug);
+    } catch (e) {}
+    var pc = paCode();
+    if (pc && !a.ref) a.ref = 'pa-' + pc;
+    if (!a.src && fallbackSrc) a.src = cleanAttr(fallbackSrc);
+    Object.keys(a).forEach(function (k) { if (a[k] && !params.has(k)) params.set(k, a[k]); });
+    var query = params.toString();
+    return base + (query ? '?' + query : '') + hash;
+  }
+  window.CJBookAttrUrl = attrUrl;
   var paSent = 0;
   function paBook(label) {
     var c = paCode();
@@ -66,7 +106,7 @@
   var qs = new URLSearchParams(location.search);
   var PORTAL = 'https://www.scalehealth.ca/calmjoints/portal?book=1';
   var CARE_BOOK = (cfg.booking && cfg.booking.primaryUrl) || PORTAL;
-  // The portal link is used exactly as given; calendar placement tags are not appended to it.
+  // Portal hand-offs carry the visitor's source via attrUrl (src, partner, clinic, venue, utm_*).
   var BOOK_IS_PORTAL = CARE_BOOK.indexOf(PORTAL) === 0;
   if (qs.get('intent') === 'book' || location.hash === '#book') {
     trackBook();
@@ -79,7 +119,8 @@
     qs.forEach(function (v, k) {
       if (k !== 'intent' && v) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
     });
-    if (q.length && !BOOK_IS_PORTAL) {
+    if (BOOK_IS_PORTAL) dest = attrUrl(CARE_BOOK, 'cjsite');
+    else if (q.length) {
       var hash = '';
       var cut = dest.indexOf('#');
       if (cut >= 0) { hash = dest.slice(cut); dest = dest.slice(0, cut); }
@@ -144,8 +185,8 @@
       boundBooks.add(el);
     }
     if (BOOK_IS_PORTAL) {
-      // Every Book control (including per-physio calendar links) goes straight to the portal.
-      el.href = CARE_BOOK;
+      // Every Book control (including per-physio calendar links) goes straight to the portal, with the visitor's source.
+      el.href = attrUrl(CARE_BOOK, placementSrc(el) || 'cjsite');
     } else {
       var href = (el.getAttribute && el.getAttribute('href')) || el.href || '';
       href = CARE_BOOK;

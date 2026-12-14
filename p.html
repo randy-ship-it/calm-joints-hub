@@ -57,7 +57,19 @@
   function go(email) {
     remember(email);
     if (ok) post({ slug: slug, event: 'book', email: email || '', src: src, c: c });
-    location.href = bookUrl || '/';
+    // Carry the QR source to the booking portal (2026-12-14): src, partner=<slug>, c=<code>.
+    var dest = bookUrl || '/';
+    if (bookUrl) {
+      try {
+        var u = new URL(bookUrl);
+        if (!u.searchParams.has('src')) u.searchParams.set('src', src);
+        if (ok && !u.searchParams.has('partner')) u.searchParams.set('partner', slug);
+        if (c && !u.searchParams.has('c')) u.searchParams.set('c', c);
+        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) { var v = qs.get(k); if (v && !u.searchParams.has(k)) u.searchParams.set(k, String(v).slice(0, 60)); });
+        dest = u.toString();
+      } catch (e) {}
+    }
+    location.href = dest;
   }
   if (!ok) { go(); return; }
   try { var k = 'cj-visit-' + slug + '-' + src + c; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); post({ slug: slug, event: 'visit', src: src, c: c }); } }

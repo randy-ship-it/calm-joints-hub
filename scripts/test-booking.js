@@ -86,14 +86,14 @@ const sandbox = {
 sandbox.window = window;
 vm.runInNewContext(bookJs, sandbox);
 for (const el of links) {
-  assert.strictEqual(el.href, PORTAL, 'Book controls point at the portal');
+  assert.strictEqual(el.href, PORTAL + '&partner=maple-tennis-club&src=cjsite', 'Book controls point at the portal with the saved partner');
 }
 assert.strictEqual(replaced, null, 'a normal page load must stay on the site');
 assert.strictEqual(posts.length, 0, 'pointing at the portal is not a completed booking');
 
 sandbox.location.hash = '#book';
 vm.runInNewContext(bookJs, sandbox);
-assert.strictEqual(replaced, PORTAL, '/#book must go to the portal');
+assert.strictEqual(replaced, PORTAL + '&partner=maple-tennis-club&src=cjsite', '/#book must go to the portal with its source');
 assert.strictEqual(posts.length, 1);
 assert.strictEqual(posts[0].body.event, 'book');
 assert.strictEqual(posts[0].body.slug, 'maple-tennis-club');
@@ -102,7 +102,7 @@ replaced = null;
 sandbox.location.hash = '';
 sandbox.location.search = '?intent=book&area=knee&province=ON&src=qr&venue=beach-volleyball';
 vm.runInNewContext(bookJs, sandbox);
-assert.strictEqual(replaced, PORTAL, '/?intent=book goes to the portal link exactly as given');
+assert.strictEqual(replaced, PORTAL + '&src=qr&venue=beach-volleyball&partner=maple-tennis-club', '/?intent=book carries src/venue/partner to the portal');
 assert.strictEqual(posts.length, 2);
 
 function bookEl(id, className, href, src) {
@@ -146,14 +146,14 @@ function runBook(pathname, search, elements) {
 
 const OLD_JANE = 'https://calmjoints.janeapp.com/locations/calm-joints/book#/discipline/2/treatment/346';
 // Every Book control on the home page, a campaign visit, squash per-physio links, and the physio swivel all go to the portal.
-for (const [path, search, els] of [
-  ['/', '', [bookEl('nav-book', '', OLD_JANE), bookEl('hero-book', '', PORTAL), bookEl('sticky-book', '', '#'), bookEl('', 'care-card', OLD_JANE)]],
-  ['/', '?src=qr&partner=maple', [bookEl('hero-book', '', PORTAL)]],
-  ['/squash', '', [bookEl('zone-hero-book', '', '#'), bookEl('', 'btn btn-book th-book', OLD_JANE.split('#')[0] + '#/staff_member/95/treatment/346')]],
-  ['/', '', [bookEl('', 'ps-book', PORTAL, 'home-physio'), bookEl('', 'ps-photo', PORTAL, 'home-physio')]],
+for (const [path, search, els, want] of [
+  ['/', '', [bookEl('nav-book', '', OLD_JANE), bookEl('hero-book', '', PORTAL), bookEl('sticky-book', '', '#'), bookEl('', 'care-card', OLD_JANE)], ['&src=home-nav', '&src=home-hero', '&src=home-sticky', '&src=home-card']],
+  ['/', '?src=qr&partner=maple&clinic=abc&utm_campaign=fall', [bookEl('hero-book', '', PORTAL)], ['&src=qr&partner=maple&clinic=abc&utm_campaign=fall']],
+  ['/squash', '', [bookEl('zone-hero-book', '', '#'), bookEl('', 'btn btn-book th-book', OLD_JANE.split('#')[0] + '#/staff_member/95/treatment/346')], ['&src=squash', '&src=squash']],
+  ['/', '', [bookEl('', 'ps-book', PORTAL, 'home-physio'), bookEl('', 'ps-photo', PORTAL, 'home-physio')], ['&src=home-physio', '&src=home-physio']],
 ]) {
-  for (const el of runBook(path, search, els)) {
-    assert.strictEqual(el.href, PORTAL, path + search + ' ' + (el.id || el.className));
+  for (const [i, el] of runBook(path, search, els).entries()) {
+    assert.strictEqual(el.href, PORTAL + want[i], path + search + ' ' + (el.id || el.className));
     assert.strictEqual(el.target, '', 'portal opens in the same tab');
   }
 }
@@ -201,8 +201,9 @@ function guideBook(pathname, search) {
   vm.runInNewContext(guideJs, ctx);
   return ctx.window.CJGuide.bookingUrl('', '');
 }
-assert.strictEqual(guideBook('/chat', ''), PORTAL);
-assert.strictEqual(guideBook('/chat', '?src=qr&partner=maple'), PORTAL);
+assert.strictEqual(guideBook('/chat', ''), PORTAL + '&src=chat');
+assert.strictEqual(guideBook('/chat', '?src=qr&partner=maple'), PORTAL + '&src=qr&partner=maple');
+assert.strictEqual(guideBook('/chat', '?src=sms'), PORTAL + '&src=sms');
 
 const swivel = fs.readFileSync('js/physio-swivel.js', 'utf8');
 assert.ok(swivel.includes("var BOOK = '" + PORTAL + "'"));
