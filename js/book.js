@@ -60,8 +60,7 @@
       var ref = JSON.parse(localStorage.getItem('cj_ref') || 'null');
       if (!a.partner && ref && ref.slug && Date.now() - ref.at < 30 * 864e5) a.partner = cleanAttr(ref.slug);
     } catch (e) {}
-    var pc = paCode();
-    if (pc && !a.ref) a.ref = 'pa-' + pc;
+    // No ref= on the portal link: scalehealth.ca reads ?ref as a member referral code. PA credit goes to Friday (paBook).
     if (!a.src && fallbackSrc) a.src = cleanAttr(fallbackSrc);
     Object.keys(a).forEach(function (k) { if (a[k] && !params.has(k)) params.set(k, a[k]); });
     var query = params.toString();
